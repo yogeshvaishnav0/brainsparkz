@@ -1,0 +1,96 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: radial-gradient(circle, #e3f2fd, #bbdefb);
+  overflow: hidden;
+}
+
+#topbar {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 10;
+}
+
+.logo {
+  font-size: 26px;
+  font-weight: 800;
+  color: #0d47a1;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: #1565c0;
+}
+
+/* ---- PHASE LABEL ---- */
+#phaseLabel {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 22px;
+  border-radius: 20px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  background: white;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  z-index: 10;
+}
+
+#controls {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 16px;
+  z-index: 10;
+}
+
+button {
+  padding: 14px 22px;
+  border-radius: 18px;
+  border: none;
+  background: white;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+}
+
+button:hover { transform: translateY(-3px); }
+
+#discoveries {
+  position: absolute;
+  right: 18px;
+  top: 130px;
+  width: 320px;
+  z-index: 10;
+}
+
+.discoveries-title {
+  font-weight: 800;
+  margin-bottom: 8px;
+  color: #0d47a1;
+}
+
+.discovery {
+  background: white;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  border-radius: 16px;
+  font-size: 13px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  animation: pop 0.25s ease;
+}
+
+@keyframes pop {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+canvas { display: block; }

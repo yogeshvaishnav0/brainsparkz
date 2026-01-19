@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}Leaderboard - BrainSparkz{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/leaderboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="leaderboard-page">
+    <div class="leaderboard-container">
+
+        <!-- Header -->
+        <div class="leaderboard-header">
+            <div class="leaderboard-header-content">
+                <h1 class="leaderboard-title" data-translate="leaderboard">Leaderboard</h1>
+                <a href="{{ url_for('student.student_home') }}" class="btn btn-secondary"
+                    style="padding: 8px 16px; font-size: 14px;">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
+
+            <div class="current-rank-card">
+                <h3 style="margin: 0 0 8px 0; color: #374151;">Your Current Rank</h3>
+                <div class="rank-display">
+                    <div class="rank-text">
+                        <span>#{{ user_rank.rank }}</span>
+                        {% if current_user.xp >= 1000 %}🏆{% elif current_user.xp >= 500 %}🥈{% else %}🥉{% endif %}
+                    </div>
+                    <div>
+                        <p style="margin: 0; font-size: 18px; font-weight: 600;">{{ current_user.full_name }}</p>
+                        <p style="margin: 0; color: #6b7280;">{{ current_user.xp }} XP Points</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Search & Filter -->
+        <form action="{{ url_for('main.leaderboard') }}" method="get" class="leaderboard-search">
+            <input type="text" name="q" value="{{ search_query }}" placeholder="Search student...">
+            <button type="submit" class="btn btn-primary" style="padding: 12px 24px;">Search</button>
+            {% if search_query %}
+            <a href="{{ url_for('main.leaderboard') }}" class="btn btn-secondary"
+                style="padding: 12px 24px; display: flex; align-items: center; justify-content: center;">Clear</a>
+            {% endif %}
+        </form>
+
+        <!-- Leaderboard List -->
+        <div class="leaderboard-list">
+            {% if leaders %}
+            {% for user in leaders %}
+            <div class="leaderboard-item {% if user.id == current_user.id %}current-user{% endif %}"
+                onclick="showUserDetails({{ user.id }})">
+
+                <!-- Rank -->
+                <div class="rank-number">
+                    {{ loop.index }}
+                </div>
+
+                <!-- Avatar -->
+                <div class="user-avatar">
+                    {% if user.avatar == 0 %}👤{% elif user.avatar == 1 %}🧑‍🎓{% elif user.avatar == 2 %}🤓{% elif
+                    user.avatar == 3 %}🎯{% elif user.avatar == 4 %}🏆{% else %}⭐{% endif %}
+                </div>
+
+                <!-- User Info -->
+                <div class="user-info" style="flex: 1;">
+                    <h3 style="margin: 0 0 4px 0; font-size: 16px; color: #374151;">{{ user.full_name }}</h3>
+                    <div class="user-meta">
+                        <span>Class {{ user.class }}</span>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="stats-container">
+                    <div class="stat-xp">
+                        <span>⭐</span>
+                        <span>{{ user.xp }} XP</span>
+                    </div>
+                    <div class="stat-streak">
+                        <span>🔥</span>
+                        <span>{{ user.day_streak }} days</span>
+                    </div>
+                </div>
+
+                <!-- Trophy for top 3 -->
+                {% if loop.index <= 3 %} <div style="margin-left: 12px; font-size: 24px;">
+                    {% if loop.index == 1 %}🏆{% elif loop.index == 2 %}🥈{% else %}🥉{% endif %}
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+
+        {% if not user_in_list and not search_query %}
+        <div class="divider-dots">...</div>
+        <div class="leaderboard-item current-user" onclick="showUserDetails({{ user_rank.id }})">
+
+            <div class="rank-number">
+                {{ user_rank.rank }}
+            </div>
+
+            <div class="user-avatar">
+                {% if user_rank.avatar == 0 %}👤{% elif user_rank.avatar == 1 %}🧑‍🎓{% elif user_rank.avatar == 2
+                %}🤓{% elif user_rank.avatar == 3 %}🎯{% elif user_rank.avatar == 4 %}🏆{% else %}⭐{% endif %}
+            </div>
+
+            <div class="user-info" style="flex: 1;">
+                <h3 style="margin: 0 0 4px 0; font-size: 16px; color: #374151;">{{ user_rank.full_name }}</h3>
+                <div class="user-meta">
+                    <span>Class {{ user_rank.class }}</span>
+                </div>
+            </div>
+
+            <div class="stats-container">
+                <div class="stat-xp">
+                    <span>⭐</span>
+                    <span>{{ user_rank.xp }} XP</span>
+                </div>
+                <div class="stat-streak">
+                    <span>🔥</span>
+                    <span>{{ user_rank.streak }} days</span>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-users" style="font-size: 3rem; margin-bottom: 16px;"></i>
+            <p>No students found in your class.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if current_limit == '20' and not search_query %}
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="{{ url_for('main.leaderboard', limit='all') }}" class="btn btn-secondary"
+            style="width: 100%; display: block; padding: 12px; border-radius: 8px;">Show Full Leaderboard</a>
+    </div>
+    {% endif %}
+
+    <!-- Achievement Info -->
+    <div class="how-to-earn">
+        <h3 style="margin-bottom: 16px; color: #374151;">How to Earn XP Points</h3>
+        <div class="earn-methods">
+            <div class="earn-card summary">
+                <div style="font-size: 2rem; margin-bottom: 8px;">📚</div>
+                <h4 style="margin: 0 0 4px 0; color: #16a34a;">Complete Summary</h4>
+                <p style="margin: 0; color: #6b7280; font-size: 14px;">+10 XP</p>
+            </div>
+            <div class="earn-card quiz">
+                <div style="font-size: 2rem; margin-bottom: 8px;">❓</div>
+                <h4 style="margin: 0 0 4px 0; color: #d97706;">Complete Quiz</h4>
+                <p style="margin: 0; color: #6b7280; font-size: 14px;">+Max 50 XP</p>
+            </div>
+            <div class="earn-card game">
+                <div style="font-size: 2rem; margin-bottom: 8px;">🎮</div>
+                <h4 style="margin: 0 0 4px 0; color: #2563eb;">Play Games</h4>
+                <p style="margin: 0; color: #6b7280; font-size: 14px;">+Max 50 XP</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- User Details Modal -->
+<div id="userDetailsModal" class="modal-overlay">
+    <div class="modal-content-card">
+        <button onclick="closeUserDetailsModal()" class="close-modal-btn">&times;</button>
+
+        <div id="modalAvatar"
+            style="font-size: 4rem; margin-bottom: 15px; background: #f3f4f6; width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; border-radius: 50%; margin: 0 auto 15px;">
+            👤</div>
+
+        <h2 id="modalName" style="color: #374151; margin-bottom: 5px;">User Name</h2>
+        <p id="modalClass" style="color: #6b7280; font-weight: 500; margin-bottom: 20px;">Class 10</p>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px;">
+            <div style="background: #fdf2f8; padding: 15px; border-radius: 12px;">
+                <div style="font-size: 1.5rem;">⭐</div>
+                <div style="font-weight: bold; color: #db2777;" id="modalXP">0 XP</div>
+                <div style="font-size: 12px; color: #9d174d;">Total XP</div>
+            </div>
+            <div style="background: #fff7ed; padding: 15px; border-radius: 12px;">
+                <div style="font-size: 1.5rem;">🔥</div>
+                <div style="font-weight: bold; color: #c2410c;" id="modalStreak">0 Days</div>
+                <div style="font-size: 12px; color: #9a3412;">Day Streak</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function showUserDetails(userId) {
+        // Show modal with loading state first if desired, or fetch then show
+        const modal = document.getElementById('userDetailsModal');
+        modal.style.display = 'flex';
+
+        // Reset/Loading
+        document.getElementById('modalName').textContent = 'Loading...';
+
+        // Fetch data
+        fetch(`/api/user_details/${userId}`)
+            .then(response => response.json())
+            .then(user => {
+                if (user.error) {
+                    closeUserDetailsModal();
+                    return;
+                }
+
+                // Update specific fields
+                document.getElementById('modalName').textContent = user.full_name;
+                document.getElementById('modalClass').textContent = `Class ${user.class}`;
+                document.getElementById('modalXP').textContent = `${user.xp} XP`;
+                document.getElementById('modalStreak').textContent = `${user.streak} Days`;
+
+                // Avatar Logic
+                const avatars = ['👤', '🧑‍🎓', '🤓', '🎯', '🏆', '⭐'];
+                const avatarChar = avatars[user.avatar] || '👤';
+                document.getElementById('modalAvatar').textContent = avatarChar;
+            })
+            .catch(err => {
+                console.error(err);
+                document.getElementById('modalName').textContent = 'Error loading data';
+            });
+    }
+
+    function closeUserDetailsModal() {
+        document.getElementById('userDetailsModal').style.display = 'none';
+    }
+
+    // Close on click outside
+    window.onclick = function (event) {
+        const modal = document.getElementById('userDetailsModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+</script>
+
+<style>
+    /* Animation kept for now */
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}

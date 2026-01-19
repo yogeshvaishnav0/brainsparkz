@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>EcoPlayground</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="topbar">
+  <div class="logo">🌍 EcoPlayground</div>
+  <div class="subtitle">Play • Explore • Learn</div>
+</header>
+
+<div id="toolbar">
+  <div class="tool" draggable="true" data-type="sun">
+    <span>☀️</span><label>Sun</label>
+  </div>
+  <div class="tool" draggable="true" data-type="rain">
+    <span>🌧️</span><label>Rain</label>
+  </div>
+  <div class="tool" draggable="true" data-type="grass">
+    <span>🌱</span><label>Plant</label>
+  </div>
+  <div class="tool" draggable="true" data-type="deer">
+    <span>🦌</span><label>Deer</label>
+  </div>
+  <div class="tool" draggable="true" data-type="lion">
+    <span>🦁</span><label>Lion</label>
+  </div>
+</div>
+
+<div id="discoveries">
+  <div class="discoveries-title">💡 Discoveries</div>
+</div>
+
+<canvas id="world"></canvas>
+
+<script src="game.js"></script>
+</body>
+</html>

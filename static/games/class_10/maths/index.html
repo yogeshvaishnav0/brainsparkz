@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Surface & Volume Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>🎯 Build the Shape!</h1>
+  <p>Class 10 Maths • Surface Area & Volume</p>
+</header>
+
+<div class="top-bar">
+  <div id="challenge">Target: —</div>
+  <div id="score">⭐ Score: 0</div>
+</div>
+
+<div class="game">
+
+  <div class="controls card">
+    <h3>Adjust Dimensions</h3>
+    <div id="sliders"></div>
+    <button onclick="checkAnswer()">Check</button>
+  </div>
+
+  <div class="canvas-wrap">
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <div class="info card">
+    <h3>Live Values</h3>
+    <p id="values"></p>
+
+    <h3>Formula</h3>
+    <p id="formula"></p>
+  </div>
+
+</div>
+
+<div class="feedback" id="feedback"></div>
+
+<script src="game.js"></script>
+</body>
+</html>

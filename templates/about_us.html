@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}About Us - BrainSparkz{% endblock %}
+
+{% block content %}
+<div class="about-us-container"
+    style="max-width: 800px; margin: 50px auto; padding: 30px; background: white; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+    <h1 style="color: #4f46e5; text-align: center; margin-bottom: 30px;">About BrainSparkz</h1>
+
+    <div style="font-size: 1.1rem; line-height: 1.8; color: #374151;">
+        <p>Welcome to <strong>BrainSparkz</strong>, an innovative e-learning platform designed to make learning
+            engaging, interactive, and fun for students from classes 6th to 10th.</p>
+
+        <p>Our mission is to transform traditional education into an exciting journey of discovery. We combine
+            comprehensive curriculum content with gamified elements to keep students motivated and eager to learn.</p>
+
+        <h3 style="color: #4f46e5; margin-top: 30px;">Our Features</h3>
+        <ul style="list-style-type: none; padding: 0;">
+            <li style="margin-bottom: 15px; display: flex; align-items: center;">
+                <span style="font-size: 1.5rem; margin-right: 15px;">🎮</span>
+                <span><strong>Educational Games:</strong> Learn complex concepts through interactive games.</span>
+            </li>
+            <li style="margin-bottom: 15px; display: flex; align-items: center;">
+                <span style="font-size: 1.5rem; margin-right: 15px;">📊</span>
+                <span><strong>Progress Tracking:</strong> Earn XP, maintain streaks, and climb the leaderboard.</span>
+            </li>
+            <li style="margin-bottom: 15px; display: flex; align-items: center;">
+                <span style="font-size: 1.5rem; margin-right: 15px;">📝</span>
+                <span><strong>Comprehensive Content:</strong> Summaries, quizzes, and activities for every
+                    chapter.</span>
+            </li>
+        </ul>
+
+        <h3 style="color: #4f46e5; margin-top: 30px;">Our Team</h3>
+        <p>BrainSparkz is built by a passionate team of educators and developers dedicated to improving the quality of
+            digital education.</p>
+    </div>
+
+    <div style="text-align: center; margin-top: 40px;">
+        <a href="{{ url_for('student.student_home') }}" class="btn btn-primary" style="text-decoration: none;">Back to
+            Home</a>
+    </div>
+</div>
+{% endblock %}

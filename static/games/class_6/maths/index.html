@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MathPlayground</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header id="topbar">
+  <div class="logo">🔢 MathPlayground</div>
+  <div class="subtitle">Play • Move • Feel Numbers</div>
+</header>
+
+<div id="toolbar">
+  <div class="tool" draggable="true" data-step="1">➕1</div>
+  <div class="tool" draggable="true" data-step="5">➕5</div>
+  <div class="tool" draggable="true" data-step="10">➕10</div>
+  <div class="tool" draggable="true" data-step="-1">➖1</div>
+  <div class="tool" draggable="true" data-step="-5">➖5</div>
+  <div class="tool" draggable="true" data-step="-10">➖10</div>
+  <div class="tool" draggable="true" data-step="reset">🔄</div>
+</div>
+
+<div id="discoveries">
+  <div class="discoveries-title">💡 Discoveries</div>
+</div>
+
+<canvas id="world"></canvas>
+
+<script src="game.js"></script>
+</body>
+</html>

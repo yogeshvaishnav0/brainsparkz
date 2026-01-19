@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Class 7 Maths – Ratio Balance</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    background: radial-gradient(circle at top, #f7effc, #efe3f7);
+    overflow: hidden;
+    text-align: center;
+  }
+
+  h1 {
+    margin: 12px 0 2px;
+    color: #4a148c;
+    font-weight: 900;
+  }
+
+  p {
+    margin: 0 0 10px;
+    color: #6a1b9a;
+    font-size: 14px;
+  }
+
+  #controls {
+    position: fixed;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    z-index: 5;
+  }
+
+  button {
+    padding: 10px 16px;
+    border-radius: 18px;
+    border: none;
+    background: white;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.2);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(0,0,0,0.25);
+  }
+
+  canvas {
+    display: block;
+    margin: 0 auto;
+    background: transparent;
+  }
+
+  /* ---------- DISCOVERIES ---------- */
+
+  #discoveries {
+    position: fixed;
+    right: 18px;
+    top: 80px;
+    width: 280px;
+    text-align: left;
+    z-index: 5;
+  }
+
+  #discoveries h3 {
+    margin: 0 0 10px;
+    padding-left: 6px;
+    color: #4a148c;
+    font-size: 16px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .discovery {
+    background: white;
+    border-radius: 16px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    animation: pop 0.3s ease;
+  }
+
+  @keyframes pop {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+</style>
+</head>
+
+<body>
+
+<h1>⚖️ Ratio Balance</h1>
+<p>See fractions balance like real weight</p>
+
+<div id="discoveries">
+  <h3>💡 Discoveries</h3>
+</div>
+
+<div id="controls">
+  <button onclick="add('L', 0.5)">＋ 1/2 L</button>
+  <button onclick="add('L', 0.25)">＋ 1/4 L</button>
+  <button onclick="add('R', 0.5)">＋ 1/2 R</button>
+  <button onclick="add('R', 0.25)">＋ 1/4 R</button>
+  <button onclick="add('L', -0.5)">− 1/2 L</button>
+  <button onclick="add('R', -0.5)">− 1/2 R</button>
+  <button onclick="resetAll()">Reset</button>
+</div>
+
+<canvas id="c" width="1000" height="450"></canvas>
+
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+let left = [];
+let right = [];
+
+let smoothLeftY = 0;
+let smoothRightY = 0;
+
+const SCALE = 120;
+const discoveries = new Set();
+
+function discover(text, key) {
+  if (discoveries.has(key)) return;
+  discoveries.add(key);
+
+  const d = document.createElement("div");
+  d.className = "discovery";
+  d.textContent = text;
+  document.getElementById("discoveries").appendChild(d);
+}
+
+function add(side, value) {
+  if (side === "L") left.push(value);
+  if (side === "R") right.push(value);
+}
+
+function resetAll() {
+  left = [];
+  right = [];
+}
+
+function sum(arr) {
+  return arr.reduce((a, b) => a + b, 0);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const cx = canvas.width / 2;
+  const baseY = canvas.height / 2;
+
+  const leftSum = sum(left);
+  const rightSum = sum(right);
+  const diff = leftSum - rightSum;
+
+  const targetLeftY = baseY + diff * SCALE;
+  const targetRightY = baseY - diff * SCALE;
+
+  smoothLeftY += (targetLeftY - smoothLeftY) * 0.08;
+  smoothRightY += (targetRightY - smoothRightY) * 0.08;
+
+  // Stand
+  ctx.fillStyle = "#4a148c";
+  ctx.fillRect(cx - 10, baseY, 20, 140);
+
+  // Beam
+  ctx.fillRect(cx - 300, baseY - 8, 600, 16);
+
+  drawPlate(cx - 240, smoothLeftY, left, leftSum);
+  drawPlate(cx + 240, smoothRightY, right, rightSum);
+
+  /* ---------- DISCOVERY LOGIC ---------- */
+
+  if (leftSum === rightSum && leftSum !== 0)
+    discover("Equal fractions balance the scale", "equal");
+
+  if (Math.abs(diff) >= 0.5)
+    discover("Larger total fraction pulls its side down", "greater");
+
+  if (leftSum < 0 || rightSum < 0)
+    discover("Negative fractions subtract weight", "negative");
+
+  if (left.length + right.length >= 3)
+    discover("Fractions can be added and subtracted visually", "addsub");
+
+  requestAnimationFrame(draw);
+}
+
+function drawPlate(x, y, blocks, total) {
+  ctx.fillStyle = "#d1b3e6";
+  ctx.beginPath();
+  ctx.ellipse(x, y, 62, 14, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  blocks.forEach((v, i) => {
+    ctx.fillStyle = v > 0 ? "#8e24aa" : "#e53935";
+    ctx.fillRect(x - 26, y - 24 - i * 26, 52, 22);
+
+    ctx.fillStyle = "white";
+    ctx.font = "12px system-ui";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      Math.abs(v) === 0.5 ? "1/2" : "1/4",
+      x,
+      y - 9 - i * 26
+    );
+  });
+
+  ctx.fillStyle = "#4a148c";
+  ctx.font = "14px system-ui";
+  ctx.fillText("Total: " + total, x, y + 42);
+}
+
+draw();
+</script>
+
+</body>
+</html>

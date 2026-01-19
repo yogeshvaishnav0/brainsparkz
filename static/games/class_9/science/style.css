@@ -1,0 +1,77 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: linear-gradient(#eef4ff, #dbeafe);
+  text-align: center;
+}
+
+header {
+  padding: 16px 0 10px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 900;
+  color: #1e3a8a;
+}
+
+p {
+  margin-top: 6px;
+  font-size: 14px;
+  color: #1e40af;
+}
+
+#values {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  font-weight: 800;
+  margin-bottom: 14px;
+}
+
+canvas {
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+  margin: 0 auto;
+  display: block;
+}
+
+#controls {
+  margin: 14px 0;
+}
+
+button {
+  margin: 6px;
+  padding: 12px 18px;
+  border-radius: 18px;
+  border: none;
+  background: linear-gradient(180deg, #2563eb, #1e40af);
+  color: white;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#calculation, #discoveries {
+  max-width: 900px;
+  margin: 14px auto;
+  background: white;
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+}
+
+#calcText {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.discovery {
+  margin: 6px 0;
+  font-size: 14px;
+}

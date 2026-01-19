@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sort-It Carnival!</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet"></noscript>
+    
+    <style>
+        :root {
+            --bg-color: #f0f8ff;
+            --text-color: #333;
+            --accent-color: #ff4757;
+            --font-family: 'Fredoka One', cursive;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        body {
+            min-height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            font-family: var(--font-family);
+            background: var(--bg-color) url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><g fill="%23dfefff"><circle cx="25" cy="25" r="2"/><circle cx="75" cy="75" r="2"/><circle cx="25" cy="75" r="2"/><circle cx="75" cy="25" r="2"/></g></svg>');
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 1rem;
+            padding: 1rem;
+            text-align: center;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .game-header {
+            width: 100%;
+            max-width: 1200px;
+            position: relative;
+            padding: 1rem 0;
+        }
+
+        h1 {
+            font-size: clamp(2.2rem, 6vw, 4rem);
+            color: var(--accent-color);
+            text-shadow: 3px 3px 0 #fff, 6px 6px 0 rgba(0,0,0,0.1);
+            animation: bounceIn 1s ease-out;
+            margin: 0;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap; 
+            gap: 1rem; 
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            margin-top: 0.5rem;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 20px;
+            padding: 0.5rem 1.5rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        /* ADDED: Container for carousel and new scroll buttons */
+        .carousel-container {
+            width: 100%;
+            max-width: 1200px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        /* ADDED: Styles for the new scroll buttons */
+        .scroll-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 10;
+            background-color: rgba(255, 255, 255, 0.9);
+            border: 3px solid var(--text-color);
+            border-radius: 50%;
+            width: clamp(40px, 8vw, 50px);
+            height: clamp(40px, 8vw, 50px);
+            font-size: clamp(1.8rem, 5vw, 2.2rem);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            line-height: 1;
+            padding: 0;
+            padding-bottom: 4px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            transition: all 0.2s ease;
+        }
+        .scroll-btn:hover {
+            background-color: #fff;
+            transform: translateY(-50%) scale(1.1);
+        }
+        .scroll-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: translateY(-50%);
+        }
+        #scroll-left-btn { left: -20px; }
+        #scroll-right-btn { right: -20px; }
+
+        /* MODIFIED: Changed to a scroll container */
+        .carousel-wrapper {
+            width: 100%;
+            height: clamp(120px, 25vh, 150px);
+            background: rgba(0,0,0,0.05);
+            border: 4px dashed rgba(0,0,0,0.1);
+            border-radius: 20px;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.1);
+            overflow-x: scroll; /* Allow horizontal scrolling */
+            overflow-y: hidden;
+            scroll-behavior: smooth; /* Animate scrolling */
+            /* Hide the native scrollbar */
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none;  /* IE and Edge */
+        }
+        .carousel-wrapper::-webkit-scrollbar {
+            display: none; /* Chrome, Safari, Opera */
+        }
+
+        /* MODIFIED: Changed to a flex container for items */
+        .carousel-track {
+            display: inline-flex; /* Let track width be determined by its content */
+            align-items: center;
+            gap: clamp(1rem, 3vw, 1.5rem);
+            padding: 0 15px; /* Padding so items don't touch edges */
+            height: 100%;
+        }
+
+        /* MODIFIED: Simplified for flexbox layout */
+        .carousel-item {
+            position: relative; /* Keep for z-index during drag */
+            flex-shrink: 0; /* Prevent items from shrinking */
+            width: clamp(70px, 18vw, 100px);
+            aspect-ratio: 1 / 1;
+            background: #fff;
+            border: 4px solid var(--text-color);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            cursor: grab;
+            touch-action: none;
+            box-shadow: 5px 5px 10px rgba(0,0,0,0.15);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .carousel-item.sorted-correctly {
+            animation: pop-out 0.3s ease-out forwards;
+        }
+
+        .carousel-item.sorted-incorrectly {
+            /* Keep shake animation but it now happens in place */
+            animation: shake-in-place 0.4s ease-out forwards;
+        }
+
+        .carousel-item.dragging {
+            opacity: 0.8;
+            transform: scale(1.1); /* Simplified transform */
+            z-index: 1000;
+        }
+        
+        .bins-area {
+            width: 100%;
+            max-width: 1200px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 1rem;
+            padding: 1rem 0;
+            margin-top: auto;
+        }
+
+        .bin {
+            aspect-ratio: 1 / 1.2;
+            min-height: 50px;
+            border-radius: 20px 20px 10px 10px;
+            border: 5px solid rgba(0,0,0,0.5);
+            border-top: 15px solid rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            padding-bottom: 1rem;
+            color: white;
+            font-size: clamp(1rem, 2.5vw, 1.5rem);
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+            position: relative;
+            transition: transform 0.2s ease;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.2);
+        }
+        .bin:hover { transform: translateY(-5px); }
+        .bin.drag-over {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px 5px var(--accent-color);
+        }
+
+        .bin-key {
+            position: absolute;
+            top: -25px;
+            background: #fff;
+            color: var(--text-color);
+            border: 3px solid var(--text-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.2);
+        }
+        
+        #bin-wood { background: linear-gradient(135deg, #a0522d, #8b4513); }
+        #bin-metal { background: linear-gradient(135deg, #778899, #708090); }
+        #bin-plastic { background: linear-gradient(135deg, #4169e1, #1e90ff); }
+        #bin-fabric { background: linear-gradient(135deg, #da70d6, #ba55d3); }
+        #bin-glass { background: linear-gradient(135deg, #48d1cc, #20b2aa); }
+        
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center;
+            z-index: 100; padding: 1rem; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+        }
+        .modal.visible { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background: white; padding: clamp(1rem, 5vw, 2rem); border-radius: 20px;
+            width: 100%;
+            max-width: 500px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: zoomIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal-content h2 { margin-bottom: 1rem; color: var(--accent-color); }
+        .modal-content p { margin-bottom: 1.5rem; font-size: 1.1rem; line-height: 1.5; }
+
+        .btn {
+            font-family: var(--font-family); font-size: clamp(1.2rem, 4vw, 1.5rem);
+            padding: 0.8rem 1.5rem; border: 4px solid var(--text-color);
+            border-radius: 15px; background: #fff; cursor: pointer;
+            transition: all 0.2s ease; box-shadow: 5px 5px 0px var(--text-color);
+            min-height: 50px; min-width: 50px; text-decoration: none;
+            color: var(--text-color); display: inline-flex;
+            align-items: center; justify-content: center;
+        }
+        .btn:hover, .btn:focus { transform: translateY(-3px) translateX(-3px); box-shadow: 8px 8px 0px var(--text-color); outline: none; }
+        .btn:active { transform: translateY(2px) translateX(2px); box-shadow: 3px 3px 0px var(--text-color); }
+        
+        #back-to-home-btn {
+            position: absolute; top: 0; left: 0; font-size: 1.2rem;
+            padding: 0.5rem 1rem; box-shadow: 3px 3px 0px var(--text-color);
+        }
+        #back-to-home-btn:hover, #back-to-home-btn:focus { box-shadow: 5px 5px 0px var(--text-color); }
+        #back-to-home-btn:active {
+            transform: translateY(1px) translateX(1px); box-shadow: 2px 2px 0px var(--text-color);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .speech-bubble {
+            position: absolute; background: var(--accent-color); color: white;
+            padding: 0.5rem 1rem; border-radius: 20px; font-size: 1.2rem;
+            z-index: 50; opacity: 0; transform: translateY(20px); pointer-events: none;
+        }
+        .speech-bubble.show { animation: pop-up 1.2s ease-out; }
+        @keyframes pop-up {
+            0% { transform: translateY(20px) scale(0.5); opacity: 0; }
+            20% { transform: translateY(-10px) scale(1.1); opacity: 1; }
+            80% { transform: translateY(-10px) scale(1.1); opacity: 1; }
+            100% { transform: translateY(-20px) scale(0.8); opacity: 0; }
+        }
+
+        @keyframes bounceIn { 0% { transform: scale(0.5); } 80% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        @keyframes zoomIn { from { transform: scale(0.7); } to { transform: scale(1); } }
+        
+        /* MODIFIED: Shake animation now doesn't include translateY */
+        @keyframes shake-in-place {
+            10%, 90% { transform: translate3d(-1px, 0, 0); }
+            20%, 80% { transform: translate3d(2px, 0, 0); }
+            30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+            40%, 60% { transform: translate3d(4px, 0, 0); }
+        }
+        
+        @keyframes pop-out {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .bin-key { width: 35px; height: 35px; top: -20px; font-size: 1.2rem; }
+            .game-header { padding-top: 4rem; }
+            #back-to-home-btn { top: 0.5rem; left: 0.5rem; }
+            #scroll-left-btn { left: 5px; }
+            #scroll-right-btn { right: 5px; }
+        }
+        @media (max-width: 480px) {
+            body { padding: 0.5rem; }
+            .stats { flex-direction: column; gap: 0.5rem; padding: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+    <div id="tutorial-modal" class="modal visible">
+        <div class="modal-content">
+            <h2>Welcome to Sort-It Carnival!</h2>
+            <p>Drag an item from the carousel to the correct bin to score points. Use the arrows to see all the items. Sort them all to win!</p>
+            <button id="start-game-btn" class="btn">Start Sorting!</button>
+        </div>
+    </div>
+    
+    <div id="end-game-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="end-game-title">Great Job!</h2>
+            <p id="end-game-message"></p>
+            <p id="end-game-tips" style="font-style: italic;"></p>
+            <div class="modal-actions">
+                <button id="play-again-btn" class="btn">Play Again</button>
+                <button id="home-btn" class="btn">Go to Home</button>
+            </div>
+        </div>
+    </div>
+
+    <header class="game-header">
+        <a href="/student_home" class="btn" id="back-to-home-btn">← Home</a>
+        <h1>Sort-It Carnival</h1>
+        <div class="stats">
+            <span>Score: <strong id="score-value">0</strong></span>
+            <span>Items Left: <strong id="items-left-value">7</strong></span>
+        </div>
+    </header>
+
+    <div class="carousel-container">
+        <button id="scroll-left-btn" class="scroll-btn" aria-label="Scroll Left">‹</button>
+        <main class="carousel-wrapper" id="carousel-wrapper"></main>
+        <button id="scroll-right-btn" class="scroll-btn" aria-label="Scroll Right">›</button>
+    </div>
+
+    <footer class="bins-area" id="bins-area">
+        <div class="bin" id="bin-wood" data-material="Wood"><span class="bin-key">1</span>Wood</div>
+        <div class="bin" id="bin-metal" data-material="Metal"><span class="bin-key">2</span>Metal</div>
+        <div class="bin" id="bin-plastic" data-material="Plastic"><span class="bin-key">3</span>Plastic</div>
+        <div class="bin" id="bin-fabric" data-material="Fabric"><span class="bin-key">4</span>Fabric</div>
+        <div class="bin" id="bin-glass" data-material="Glass"><span class="bin-key">5</span>Glass</div>
+    </footer>
+    
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const scoreEl = document.getElementById('score-value');
+    const itemsLeftEl = document.getElementById('items-left-value');
+    const carouselWrapper = document.getElementById('carousel-wrapper');
+    const bins = document.querySelectorAll('.bin');
+    const tutorialModal = document.getElementById('tutorial-modal');
+    const startGameBtn = document.getElementById('start-game-btn');
+    const endGameModal = document.getElementById('end-game-modal');
+    const endGameMessage = document.getElementById('end-game-message');
+    const endGameTips = document.getElementById('end-game-tips');
+    const playAgainBtn = document.getElementById('play-again-btn');
+    const homeBtn = document.getElementById('home-btn');
+    // ADDED: Get scroll buttons
+    const scrollLeftBtn = document.getElementById('scroll-left-btn');
+    const scrollRightBtn = document.getElementById('scroll-right-btn');
+
+    const itemsData = [
+        { material: 'Wood', svg: '<svg viewBox="0 0 100 100"><rect width="80" height="80" x="10" y="10" rx="10" fill="#8B4513"/></svg>' },
+        { material: 'Metal', svg: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#708090"/></svg>' },
+        { material: 'Plastic', svg: '<svg viewBox="0 0 100 100"><polygon points="50,10 90,90 10,90" fill="#4169E1"/></svg>' },
+        { material: 'Fabric', svg: '<svg viewBox="0 0 100 100"><path d="M10 10 C 20 20, 40 20, 50 10 S 80 0, 90 10" stroke="#DA70D6" stroke-width="8" fill="none"/><path d="M10 30 C 20 40, 40 40, 50 30 S 80 20, 90 30" stroke="#DA70D6" stroke-width="8" fill="none"/><path d="M10 50 C 20 60, 40 60, 50 50 S 80 40, 90 50" stroke="#DA70D6" stroke-width="8" fill="none"/><path d="M10 70 C 20 80, 40 80, 50 70 S 80 60, 90 70" stroke="#DA70D6" stroke-width="8" fill="none"/><path d="M10 90 C 20 100, 40 100, 50 90 S 80 80, 90 90" stroke="#DA70D6" stroke-width="8" fill="none"/></svg>' },
+        { material: 'Glass', svg: '<svg viewBox="0 0 100 100"><rect width="70" height="70" x="15" y="15" fill="#48D1CC" fill-opacity="0.6" stroke="#20B2AA" stroke-width="5"/></svg>' },
+        { material: 'Wood', svg: '<svg viewBox="0 0 100 100"><polygon points="10,50 50,10 90,50 50,90" fill="#A0522D"/></svg>' },
+        { material: 'Metal', svg: '<svg viewBox="0 0 100 100"><rect width="20" height="80" x="40" y="10" fill="#778899"/></svg>' }
+    ];
+    
+    // --- Game State ---
+    const TOTAL_ITEMS = itemsData.length;
+    let score = 0;
+    let itemsLeft = TOTAL_ITEMS;
+    let correctSorts = 0;
+
+    let draggedItem = null;
+    let carouselTrack = null;
+    
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // MODIFIED: Simplified initGame for the new scrollable carousel
+    function initGame() {
+        score = 0;
+        itemsLeft = TOTAL_ITEMS;
+        correctSorts = 0;
+        updateStats();
+        
+        carouselWrapper.innerHTML = '';
+        carouselTrack = document.createElement('div');
+        carouselTrack.className = 'carousel-track';
+        carouselWrapper.appendChild(carouselTrack);
+
+        const shuffledItems = shuffleArray([...itemsData]);
+
+        shuffledItems.forEach(itemData => {
+            const itemEl = document.createElement('div');
+            itemEl.className = 'carousel-item';
+            itemEl.draggable = true;
+            itemEl.innerHTML = itemData.svg;
+            itemEl.dataset.material = itemData.material;
+            carouselTrack.appendChild(itemEl);
+        });
+
+        // Reset scroll position and update button states
+        carouselWrapper.scrollLeft = 0;
+        // Use timeout to ensure browser has calculated new scroll dimensions
+        setTimeout(updateScrollButtons, 100);
+    }
+
+    // REMOVED: gameLoop is no longer needed
+
+    function updateStats() {
+        scoreEl.textContent = score;
+        itemsLeftEl.textContent = itemsLeft > 0 ? itemsLeft : 0;
+    }
+
+    // MODIFIED: endGame check moved here
+    function handleSort(itemElement, binMaterial) {
+        if (!itemElement || itemElement.dataset.sorted) return;
+        
+        itemElement.dataset.sorted = 'true';
+        itemElement.draggable = false;
+        itemsLeft--;
+
+        const correctMaterial = itemElement.dataset.material;
+        
+        if (correctMaterial === binMaterial) {
+            score += 10;
+            correctSorts++;
+            showFeedback(correctMaterial, true, itemElement);
+            itemElement.classList.add('sorted-correctly');
+        } else {
+            score -= 5;
+            itemElement.classList.add('sorted-incorrectly');
+            if (binMaterial !== 'missed') {
+                const binEl = document.getElementById(`bin-${binMaterial.toLowerCase()}`);
+                showFeedback('Wrong Bin!', false, binEl);
+            }
+        }
+        
+        updateStats();
+        setTimeout(() => {
+            if (itemElement.parentElement) {
+                itemElement.parentElement.removeChild(itemElement);
+            }
+            // After an item is removed, check if the game is over
+            if (itemsLeft === 0) {
+                endGame();
+            }
+        }, 500);
+    }
+
+    function showFeedback(text, isCorrect, targetElement) {
+        const bubble = document.createElement('div');
+        bubble.className = 'speech-bubble';
+        bubble.textContent = text + (isCorrect ? '!' : '');
+        
+        const rect = targetElement.getBoundingClientRect();
+        document.body.appendChild(bubble);
+        bubble.style.left = `${rect.left + rect.width / 2 - bubble.offsetWidth / 2}px`;
+        bubble.style.top = `${rect.top - bubble.offsetHeight}px`;
+        
+        bubble.classList.add('show');
+        setTimeout(() => bubble.remove(), 1200);
+    }
+
+    function endGame() {
+        const accuracy = Math.round((correctSorts / TOTAL_ITEMS) * 100) || 0;
+        endGameMessage.textContent = `You sorted ${correctSorts} out of ${TOTAL_ITEMS} items! Final Score: ${score}. Accuracy: ${accuracy}%`;
+        
+        if (accuracy > 80) {
+            endGameTips.textContent = "You're a sorting superstar!";
+        } else {
+            endGameTips.textContent = "Tip: Look closely! Keys are metal, shirts are fabric.";
+        }
+        endGameModal.classList.add('visible');
+    }
+    
+    // --- Event Listeners ---
+    startGameBtn.addEventListener('click', () => {
+        tutorialModal.classList.remove('visible');
+        initGame();
+    });
+
+    playAgainBtn.addEventListener('click', () => {
+        endGameModal.classList.remove('visible');
+        initGame();
+    });
+    
+    homeBtn.addEventListener('click', () => {
+        window.location.href = '/student_home';
+    });
+
+    // --- Drag and Drop (Mouse) - Modified to remove animation pausing
+    carouselWrapper.addEventListener('dragstart', (e) => {
+        if (e.target.classList.contains('carousel-item')) {
+            draggedItem = e.target;
+            setTimeout(() => e.target.classList.add('dragging'), 0);
+        }
+    });
+
+    carouselWrapper.addEventListener('dragend', () => {
+        if (draggedItem) {
+            draggedItem.classList.remove('dragging');
+            draggedItem = null;
+        }
+    });
+
+    bins.forEach(bin => {
+        bin.addEventListener('dragover', (e) => e.preventDefault());
+        bin.addEventListener('dragenter', (e) => { e.preventDefault(); bin.classList.add('drag-over'); });
+        bin.addEventListener('dragleave', () => bin.classList.remove('drag-over'));
+        bin.addEventListener('drop', (e) => {
+            e.preventDefault();
+            bin.classList.remove('drag-over');
+            if (draggedItem) handleSort(draggedItem, bin.dataset.material);
+        });
+    });
+
+    // --- Drag and Drop (Touch) - Modified to remove animation pausing
+    let currentDroppable = null;
+    carouselWrapper.addEventListener('touchstart', (e) => {
+        const item = e.target.closest('.carousel-item');
+        if (item && !item.dataset.sorted) {
+            draggedItem = item;
+            draggedItem.classList.add('dragging');
+            document.addEventListener('touchmove', handleTouchMove, { passive: false });
+            document.addEventListener('touchend', handleTouchEnd);
+        }
+    }, { passive: true });
+
+    function handleTouchMove(e) {
+        if (!draggedItem) return;
+        e.preventDefault();
+        let touch = e.touches[0];
+        
+        draggedItem.style.position = 'fixed';
+        draggedItem.style.left = `${touch.clientX - draggedItem.offsetWidth / 2}px`;
+        draggedItem.style.top = `${touch.clientY - draggedItem.offsetHeight / 2}px`;
+
+        draggedItem.style.display = 'none';
+        let elementBelow = document.elementFromPoint(touch.clientX, touch.clientY);
+        draggedItem.style.display = '';
+        let droppableBelow = elementBelow ? elementBelow.closest('.bin') : null;
+
+        if (currentDroppable != droppableBelow) {
+            if (currentDroppable) currentDroppable.classList.remove('drag-over');
+            if (droppableBelow) droppableBelow.classList.add('drag-over');
+            currentDroppable = droppableBelow;
+        }
+    }
+
+    function handleTouchEnd() {
+        if (!draggedItem) return;
+        
+        const itemToSort = draggedItem;
+        itemToSort.classList.remove('dragging');
+        // Reset styles so it returns to its place if not dropped on a bin
+        itemToSort.style.position = ''; 
+        itemToSort.style.left = '';
+        itemToSort.style.top = '';
+        
+        document.removeEventListener('touchmove', handleTouchMove);
+        document.removeEventListener('touchend', handleTouchEnd);
+
+        if (currentDroppable) {
+            currentDroppable.classList.remove('drag-over');
+            handleSort(itemToSort, currentDroppable.dataset.material);
+        }
+        
+        draggedItem = null;
+        currentDroppable = null;
+    }
+
+    // ADDED: Logic for scroll buttons
+    function updateScrollButtons() {
+        const tolerance = 5; // px tolerance
+        const atStart = carouselWrapper.scrollLeft <= tolerance;
+        const atEnd = carouselWrapper.scrollLeft + carouselWrapper.clientWidth >= carouselWrapper.scrollWidth - tolerance;
+        scrollLeftBtn.disabled = atStart;
+        scrollRightBtn.disabled = atEnd;
+    }
+
+    scrollLeftBtn.addEventListener('click', () => {
+        const scrollAmount = carouselWrapper.clientWidth * 0.8;
+        carouselWrapper.scrollLeft -= scrollAmount;
+    });
+
+    scrollRightBtn.addEventListener('click', () => {
+        const scrollAmount = carouselWrapper.clientWidth * 0.8;
+        carouselWrapper.scrollLeft += scrollAmount;
+    });
+
+    carouselWrapper.addEventListener('scroll', updateScrollButtons);
+
+    // --- Handle Window Resizing ---
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            // Update buttons on resize as scroll dimensions change
+            updateScrollButtons();
+        }, 250);
+    });
+});
+</script>
+
+</body>
+</html>

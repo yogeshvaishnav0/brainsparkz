@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}BrainSparkz - Home{% endblock %}
+
+{% block content %}
+<div id="floating-bubbles"></div>
+
+<div class="bubbles-container">
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+</div>
+
+<div class="landing-page">
+    <header class="landing-header">
+        <div class="header-left">
+            <h1 class="website-name" data-translate="websiteName"><span>Brain</span>Sparkz</h1>
+        </div>
+        <div class="header-right">
+            <div class="language-selector">
+                <select id="languageSelect" onchange="changeLanguage(this.value)">
+                    <option value="en">English</option>
+                    <option value="hi">हिंदी</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <div class="hero-section">
+        <h2 class="tagline" data-translate="tagline">Learn. Play. Level Up.</h2>
+        <div class="button-group">
+            <a id="get-started" href="{{ url_for('auth.auth_page', mode='register') }}" class="btn btn-primary"
+                data-translate="getStarted">
+                GET STARTED
+            </a>
+            <a href="{{ url_for('auth.auth_page', mode='login') }}" class="btn btn-secondary"
+                data-translate="alreadyHaveAccount">
+                I ALREADY HAVE AN ACCOUNT
+            </a>
+        </div>
+    </div>
+
+    <main class="landing-main">
+        <div class="content-grid">
+            <div class="content-card">
+                <h2>About BrainSparkz</h2>
+                <p>
+                    BrainSparkz is a revolutionary gamified learning platform designed specifically for rural education.
+                    Our platform works offline and syncs data when internet is available, ensuring uninterrupted
+                    learning
+                    for students across different devices and languages.
+                </p>
+            </div>
+
+            <div class="content-card">
+                <h2>Key Features</h2>
+                <ul class="feature-list">
+                    <li><span class="feature-dot"></span>Offline functionality with sync</li>
+                    <li><span class="feature-dot"></span>Multilingual support</li>
+                    <li><span class="feature-dot"></span>Gamified learning experience</li>
+                    <li><span class="feature-dot"></span>Progress tracking</li>
+                    <li><span class="feature-dot"></span>Interactive quizzes and games</li>
+                </ul>
+            </div>
+
+            <div class="content-card">
+                <h2>Contact Us</h2>
+                <div class="contact-info">
+                    <p>Email: support@BrainSparkz.edu</p>
+                    <p>Phone: +91 98765 43210</p>
+                    <p>Address: Education Department<br>Rural Development Center</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="reference-section">
+            <h2>Educational Standards</h2>
+            <div class="reference-grid">
+                <div class="reference-item">
+                    <h3>Curriculum Aligned</h3>
+                    <p>Our content is aligned with NCERT and state board curricula for classes 6-12.</p>
+                </div>
+                <div class="reference-item">
+                    <h3>Quality Assured</h3>
+                    <p>All educational content is reviewed by certified teachers and subject experts.</p>
+                </div>
+                <div class="reference-item">
+                    <h3>Accessibility</h3>
+                    <p>Designed to work on low-end devices with minimal internet connectivity.</p>
+                </div>
+                <div class="reference-item">
+                    <h3>Privacy First</h3>
+                    <p>Student data is protected and stored locally with optional cloud sync.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Existing language initialization
+    document.addEventListener('DOMContentLoaded', function () {
+        const savedLanguage = localStorage.getItem('BrainSparkz-language') || 'en';
+        document.getElementById('languageSelect').value = savedLanguage;
+        changeLanguage(savedLanguage);
+    });
+</script>
+
+<script>
+    (function () {
+        const NUM_BUBBLES = 12;
+        function rand(min, max) { return Math.random() * (max - min) + min; }
+
+        function getStartedBtn() {
+            return document.getElementById("get-started");
+        }
+
+        function createBubbles(color) {
+            const container = document.getElementById("floating-bubbles");
+            for (let i = 0; i < NUM_BUBBLES; i++) {
+                const b = document.createElement("div");
+                b.className = "f-bubble";
+                const size = rand(20, 100);
+                b.style.width = size + "px";
+                b.style.height = size + "px";
+                b.style.left = Math.round(rand(0, 100)) + "%";
+                b.style.animationDuration = rand(12, 28) + "s";
+                b.style.animationDelay = "-" + rand(0, 20) + "s";
+                b.style.setProperty("--s", (size / 60).toFixed(2));
+                b.style.background = color;
+                container.appendChild(b);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const target = getStartedBtn();
+            const accent = window.getComputedStyle(target).backgroundColor || "#0077ff";
+            createBubbles(accent);
+        });
+    })();
+</script>
+
+<style>
+    #floating-bubbles {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        overflow: hidden;
+        z-index: 5
+    }
+
+    .f-bubble {
+        position: absolute;
+        bottom: -120px;
+        border-radius: 50%;
+        opacity: .6;
+        animation: floatUp linear infinite
+    }
+
+    @keyframes floatUp {
+        0% {
+            transform: translateY(0) scale(var(--s, 1));
+            opacity: .6
+        }
+
+        10% {
+            opacity: .6
+        }
+
+        50% {
+            opacity: .8
+        }
+
+        100% {
+            transform: translateY(-140vh) scale(calc(var(--s, 1)+.05));
+            opacity: 0
+        }
+    }
+</style>
+{% endblock %}

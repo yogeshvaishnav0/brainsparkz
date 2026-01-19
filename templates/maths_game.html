@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crayon Math: Distributive Property</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* Crayon Theme CSS */
+        :root {
+            --crayon-red: #EE4266;
+            --crayon-blue: #00A9E0;
+            --crayon-green: #3BCEAC;
+            --crayon-yellow: #FFD23F;
+            --crayon-purple: #9336B4;
+            --crayon-orange: #FF8300;
+            --background-color: #FDFDFA;
+            --text-color: #333;
+            --font-family: 'Comic Neue', cursive;
+        }
+
+        /* Basic Setup */
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none; /* For Safari */
+            -webkit-touch-callout: none; /* Disable callout, image save panel */
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-y: auto; /* Allow vertical scrolling */
+            background-image:
+                radial-gradient(circle at 10% 10%, var(--crayon-yellow) 1px, transparent 1px),
+                radial-gradient(circle at 80% 20%, var(--crayon-red) 1px, transparent 1px),
+                radial-gradient(circle at 25% 75%, var(--crayon-blue) 1px, transparent 1px),
+                radial-gradient(circle at 90% 90%, var(--crayon-green) 1px, transparent 1px);
+            background-size: 5rem 5rem;
+            animation: background-pan 60s linear infinite;
+        }
+        
+        @keyframes background-pan {
+            from { background-position: 0 0; }
+            to { background-position: 5rem 5rem; }
+        }
+
+        /* Game Container */
+        .game-container {
+            width: 100%;
+            max-width: 800px;
+            padding: 2rem;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1), 0 0 0 10px white, 0 0 0 12px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 2.5rem);
+            margin-top: 0;
+            color: var(--crayon-purple);
+        }
+
+        /* Score and Round Display */
+        .game-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: var(--crayon-orange);
+        }
+
+        /* Expression to Solve */
+        .expression-container {
+            margin-bottom: 2rem;
+        }
+        
+        .expression-text {
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            font-weight: 700;
+            padding: 1.5rem;
+            background-color: #f0f8ff;
+            border-radius: 15px;
+            display: inline-block;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.05);
+            border: 2px dashed var(--crayon-blue);
+            color: var(--crayon-blue);
+        }
+
+        /* Answer Area with Drop Slots */
+        .answer-area {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            min-height: 80px;
+        }
+
+        .drop-slot {
+            width: 100px;
+            height: 70px;
+            background-color: #eee;
+            border: 3px dashed #ccc;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .drop-slot.over {
+            background-color: #e0ffe0;
+            border-color: var(--crayon-green);
+        }
+        
+        .plus-sign {
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--crayon-red);
+        }
+
+        /* Draggable Tiles */
+        .tile-pool {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            min-height: 80px;
+            padding: 1rem;
+            background: #fafafa;
+            border-radius: 15px;
+        }
+
+        .tile {
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            cursor: grab;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            transform: rotate(0deg);
+        }
+
+        .tile:active {
+            cursor: grabbing;
+            transform: scale(1.1);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .tile.dragging {
+            opacity: 0.5;
+        }
+
+        .tile.touch-dragging {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1000;
+            transform: scale(1.1) rotate(0deg) !important;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+        
+        .tile.selected {
+            outline: 4px solid var(--crayon-yellow);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            transform: scale(1.05) rotate(0deg) !important;
+        }
+        
+        /* Give tiles random-ish fun rotations */
+        .tile:nth-child(5n+1) { background-color: var(--crayon-red); transform: rotate(-2deg); }
+        .tile:nth-child(5n+2) { background-color: var(--crayon-blue); transform: rotate(1.5deg); }
+        .tile:nth-child(5n+3) { background-color: var(--crayon-green); transform: rotate(2.5deg); }
+        .tile:nth-child(5n+4) { background-color: var(--crayon-purple); transform: rotate(-1deg); }
+        .tile:nth-child(5n+5) { background-color: var(--crayon-orange); transform: rotate(3deg); }
+
+        .tile:hover {
+            transform: scale(1.05) rotate(0deg) !important;
+        }
+
+        /* Feedback and Game Over Screen */
+        .feedback {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 1rem;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .feedback-text {
+            opacity: 0;
+            transform: scale(0.5);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .feedback-text.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .feedback-text.correct {
+            color: var(--crayon-green);
+        }
+
+        .feedback-text.incorrect {
+            color: var(--crayon-red);
+        }
+
+        .game-over-screen {
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        #final-score {
+            font-size: 1.5rem;
+            margin: 1rem 0 2rem;
+        }
+
+        .play-again-btn {
+            font-family: var(--font-family);
+            background-color: var(--crayon-yellow);
+            color: var(--text-color);
+            border: none;
+            padding: 1rem 2rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .play-again-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 1rem;
+                box-shadow: none;
+            }
+            .answer-area {
+                flex-direction: column;
+                gap: 0.5rem;
+                min-height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="game-container">
+        <!-- Game Screen -->
+        <div id="game-screen">
+            <h1>Crayon Math!</h1>
+            <div class="game-stats">
+                <span id="score-display">Score: 0</span>
+                <span id="round-display">Round: 1 / 5</span>
+            </div>
+
+            <div class="expression-container">
+                <h2 class="expression-text" id="expression">a(b + c)</h2>
+            </div>
+            
+            <p>Drag or tap the tiles to expand the expression:</p>
+
+            <div class="answer-area">
+                <div class="drop-slot" data-slot-id="0"></div>
+                <span class="plus-sign">+</span>
+                <div class="drop-slot" data-slot-id="1"></div>
+            </div>
+
+            <div class="tile-pool" id="tile-pool">
+                <!-- Tiles will be generated by JavaScript -->
+            </div>
+
+            <div class="feedback">
+                <span id="feedback-text" class="feedback-text"></span>
+            </div>
+        </div>
+
+        <!-- Game Over Screen -->
+        <div id="game-over-screen" class="game-over-screen">
+            <h1>Great Job!</h1>
+            <p id="final-score">Your final score is: 5</p>
+            <button class="play-again-btn" id="play-again-btn">Play Again</button>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM Elements ---
+            const gameScreen = document.getElementById('game-screen');
+            const gameOverScreen = document.getElementById('game-over-screen');
+            const scoreDisplay = document.getElementById('score-display');
+            const roundDisplay = document.getElementById('round-display');
+            const expressionEl = document.getElementById('expression');
+            const tilePool = document.getElementById('tile-pool');
+            const dropSlots = document.querySelectorAll('.drop-slot');
+            const feedbackText = document.getElementById('feedback-text');
+            const playAgainBtn = document.getElementById('play-again-btn');
+            const finalScoreEl = document.getElementById('final-score');
+
+            // --- Game State ---
+            let score = 0;
+            let currentRound = 0;
+            const totalRounds = 5;
+            let currentA, currentB, currentC;
+            let correctAnswers = [];
+            let droppedAnswers = [null, null];
+            let draggedTile = null;
+            let selectedTile = null; // For tap-to-place on mobile
+            
+            // --- Touch Dragging State ---
+            let touchDragTile = null; // The visual clone being dragged
+            let originalTile = null; // The original tile that was touched
+            let lastTouchX = 0;
+            let lastTouchY = 0;
+
+            // --- Game Logic ---
+
+            /**
+             * Generates a random integer within a range, excluding 0 and 1.
+             * @param {number} min - The minimum value.
+             * @param {number} max - The maximum value.
+             * @returns {number} A random integer.
+             */
+            function getRandomInt(min, max) {
+                let num;
+                do {
+                    num = Math.floor(Math.random() * (max - min + 1)) + min;
+                } while (num === 0 || num === 1);
+                return num;
+            }
+
+            /**
+             * Shuffles an array in place.
+             * @param {Array} array - The array to shuffle.
+             */
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+            }
+            
+            /**
+             * Starts a new round by generating numbers and updating the UI.
+             */
+            function nextRound() {
+                if (currentRound >= totalRounds) {
+                    endGame();
+                    return;
+                }
+                currentRound++;
+                
+                droppedAnswers = [null, null];
+                resetFeedback();
+                clearSlots();
+
+                currentA = getRandomInt(-9, 9);
+                currentB = getRandomInt(-9, 9);
+                currentC = getRandomInt(-9, 9);
+                
+                const bDisplay = currentB < 0 ? `(${currentB})` : currentB;
+                const cDisplay = currentC < 0 ? `(${currentC})` : currentC;
+                expressionEl.textContent = `${currentA}(${bDisplay} + ${cDisplay})`;
+
+                const ans1 = currentA * currentB;
+                const ans2 = currentA * currentC;
+                correctAnswers = [ans1, ans2];
+
+                let distractor1, distractor2;
+                do {
+                    distractor1 = currentB * currentC;
+                    distractor2 = currentA + currentB + currentC;
+                } while ([ans1, ans2].includes(distractor1) || [ans1, ans2].includes(distractor2) || distractor1 === distractor2);
+
+                const tiles = [
+                    { value: ans1, display: `${currentA} × ${bDisplay}` },
+                    { value: ans2, display: `${currentA} × ${cDisplay}` },
+                    { value: distractor1, display: `${bDisplay} × ${cDisplay}`},
+                    { value: distractor2, display: `${currentA} + ${bDisplay}`}
+                ];
+
+                shuffleArray(tiles);
+                renderTiles(tiles);
+                updateStats();
+            }
+
+            /**
+             * Renders the draggable tiles in the tile pool.
+             */
+            function renderTiles(tiles) {
+                tilePool.innerHTML = '';
+                tiles.forEach(tileData => {
+                    const tileEl = document.createElement('div');
+                    tileEl.classList.add('tile');
+                    tileEl.textContent = tileData.display;
+                    tileEl.dataset.value = tileData.value;
+                    tileEl.draggable = true;
+                    tilePool.appendChild(tileEl);
+                });
+                addTileEventListeners();
+            }
+            
+            /**
+             * Checks if the dropped answers are correct.
+             */
+            function checkAnswer() {
+                 if (droppedAnswers.includes(null)) return;
+
+                const sortedDropped = [...droppedAnswers].sort((a,b) => a-b);
+                const sortedCorrect = [...correctAnswers].sort((a,b) => a-b);
+
+                if (sortedDropped[0] === sortedCorrect[0] && sortedDropped[1] === sortedCorrect[1]) {
+                    showFeedback('Correct!', true);
+                    score++;
+                    updateStats();
+                } else {
+                    showFeedback('Try Again!', false);
+                }
+                
+                setTimeout(nextRound, 1500);
+            }
+            
+            function showFeedback(message, isCorrect) {
+                feedbackText.textContent = message;
+                feedbackText.className = 'feedback-text';
+                feedbackText.classList.add(isCorrect ? 'correct' : 'incorrect', 'show');
+            }
+
+            function resetFeedback() {
+                feedbackText.classList.remove('show');
+            }
+
+            function clearSlots() {
+                dropSlots.forEach(slot => {
+                    slot.innerHTML = '';
+                    slot.classList.remove('filled');
+                });
+            }
+
+            function updateStats() {
+                scoreDisplay.textContent = `Score: ${score}`;
+                roundDisplay.textContent = `Round: ${currentRound} / ${totalRounds}`;
+            }
+
+            function endGame() {
+                finalScoreEl.textContent = `Your final score is: ${score} out of ${totalRounds}`;
+                gameScreen.style.display = 'none';
+                gameOverScreen.style.display = 'flex';
+            }
+
+            function startGame() {
+                score = 0;
+                currentRound = 0;
+                gameScreen.style.display = 'block';
+                gameOverScreen.style.display = 'none';
+                nextRound();
+            }
+
+            // --- Event Listeners ---
+
+            function addTileEventListeners() {
+                const tiles = document.querySelectorAll('.tile');
+                tiles.forEach(tile => {
+                    // Desktop Drag and Drop
+                    tile.addEventListener('dragstart', () => {
+                        draggedTile = tile;
+                        setTimeout(() => tile.classList.add('dragging'), 0);
+                    });
+                    tile.addEventListener('dragend', () => tile.classList.remove('dragging'));
+                    
+                    // Mobile Touch Dragging
+                    tile.addEventListener('touchstart', handleTouchStart, { passive: false });
+
+                    // Tap-to-Place for Mobile/Desktop
+                    tile.addEventListener('click', handleTileTap);
+                });
+            }
+
+            function handleTileTap(e) {
+                const tile = e.currentTarget;
+                if (selectedTile === tile) {
+                    tile.classList.remove('selected');
+                    selectedTile = null;
+                } else {
+                    document.querySelectorAll('.tile').forEach(t => t.classList.remove('selected'));
+                    tile.classList.add('selected');
+                    selectedTile = tile;
+                }
+            }
+            
+            dropSlots.forEach(slot => {
+                slot.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    if (!slot.classList.contains('filled')) slot.classList.add('over');
+                });
+                slot.addEventListener('dragleave', () => slot.classList.remove('over'));
+                slot.addEventListener('drop', e => {
+                    e.preventDefault();
+                    slot.classList.remove('over');
+                    if (slot.classList.contains('filled')) return;
+                    placeTileInSlot(draggedTile, slot);
+                });
+                slot.addEventListener('click', () => {
+                    if (selectedTile && !slot.classList.contains('filled')) {
+                        placeTileInSlot(selectedTile, slot);
+                        selectedTile = null;
+                    }
+                });
+            });
+
+            function placeTileInSlot(tile, slot) {
+                const tileValue = parseInt(tile.dataset.value);
+                
+                const droppedTileVisual = tile.cloneNode(true);
+                droppedTileVisual.classList.remove('selected');
+                droppedTileVisual.style.opacity = '1';
+
+                slot.innerHTML = '';
+                slot.appendChild(droppedTileVisual);
+                slot.classList.add('filled');
+                
+                tile.style.display = 'none';
+
+                const slotId = parseInt(slot.dataset.slotId);
+                droppedAnswers[slotId] = tileValue;
+                
+                checkAnswer();
+            }
+
+            // --- Touch Handling Logic ---
+
+            function handleTouchStart(e) {
+                if (e.target.classList.contains('tile') && !e.target.closest('.drop-slot')) {
+                    e.preventDefault();
+                    originalTile = e.target;
+
+                    touchDragTile = originalTile.cloneNode(true);
+                    touchDragTile.classList.add('touch-dragging');
+                    document.body.appendChild(touchDragTile);
+
+                    const touch = e.touches[0];
+                    updateGhostPosition(touch.clientX, touch.clientY);
+
+                    originalTile.style.opacity = '0.5';
+
+                    document.addEventListener('touchmove', handleTouchMove, { passive: false });
+                    document.addEventListener('touchend', handleTouchEnd);
+                }
+            }
+
+            function handleTouchMove(e) {
+                e.preventDefault();
+                if (touchDragTile) {
+                    const touch = e.touches[0];
+                    lastTouchX = touch.clientX;
+                    lastTouchY = touch.clientY;
+                    updateGhostPosition(lastTouchX, lastTouchY);
+                    
+                    dropSlots.forEach(slot => {
+                        const rect = slot.getBoundingClientRect();
+                        if (lastTouchX > rect.left && lastTouchX < rect.right && lastTouchY > rect.top && lastTouchY < rect.bottom) {
+                            if(!slot.classList.contains('filled')) slot.classList.add('over');
+                        } else {
+                            slot.classList.remove('over');
+                        }
+                    });
+                }
+            }
+
+            function handleTouchEnd() {
+                if (!touchDragTile) return;
+
+                const dropTarget = document.elementFromPoint(lastTouchX, lastTouchY);
+
+                if (dropTarget && dropTarget.classList.contains('drop-slot') && !dropTarget.classList.contains('filled')) {
+                    placeTileInSlot(originalTile, dropTarget);
+                }
+
+                document.body.removeChild(touchDragTile);
+                originalTile.style.opacity = '1';
+                touchDragTile = null;
+                originalTile = null;
+                dropSlots.forEach(slot => slot.classList.remove('over'));
+                
+                document.removeEventListener('touchmove', handleTouchMove);
+                document.removeEventListener('touchend', handleTouchEnd);
+            }
+
+            function updateGhostPosition(x, y) {
+                if (touchDragTile) {
+                    touchDragTile.style.left = `${x - touchDragTile.offsetWidth / 2}px`;
+                    touchDragTile.style.top = `${y - touchDragTile.offsetHeight / 2}px`;
+                }
+            }
+
+            playAgainBtn.addEventListener('click', startGame);
+
+            // --- Initial Game Start ---
+            startGame();
+        });
+    </script>
+</body>
+</html>
+

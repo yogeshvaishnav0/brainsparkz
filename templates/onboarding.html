@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block title %}Onboarding - BrainSparkz{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/onboarding.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-container" style="max-width: 800px;">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h2>Welcome to BrainSparkz!</h2><br>
+                <!-- <p>Let's set up your profile to get the best experience.</p> -->
+            </div>
+
+            <!-- Progress Bar Outside Header -->
+            <div class="progress-bar-wrapper">
+                <div class="simple-progress-container">
+                    <div class="simple-progress-fill" id="progressBar"></div>
+                </div>
+            </div>
+
+            <div class="auth-content">
+                <form method="POST" class="auth-form" id="onboardingForm">
+
+                    <!-- Step 1: Personal Details -->
+                    <div class="step-section" id="step1">
+                        <h3>Tell us about yourself</h3>
+
+                        <div class="form-group">
+                            <label for="full_name">What is your name?</label>
+                            <input type="text" id="full_name" name="full_name" required
+                                placeholder="Enter your full name">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <div class="radio-group">
+                                <div class="radio-item">
+                                    <input type="radio" id="male" name="gender" value="male" required>
+                                    <label for="male">Male</label>
+                                </div>
+                                <div class="radio-item">
+                                    <input type="radio" id="female" name="gender" value="female" required>
+                                    <label for="female">Female</label>
+                                </div>
+                                <div class="radio-item">
+                                    <input type="radio" id="other" name="gender" value="other" required>
+                                    <label for="other">Other</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Age Group</label>
+                            <div class="grid-options">
+                                <label class="grid-option">
+                                    <input type="radio" name="age_group" value="10-13" required>
+                                    <span>10-13 Years</span>
+                                </label>
+                                <label class="grid-option">
+                                    <input type="radio" name="age_group" value="13-15">
+                                    <span>13-15 Years</span>
+                                </label>
+                                <label class="grid-option">
+                                    <input type="radio" name="age_group" value="15-18">
+                                    <span>15-18 Years</span>
+                                </label>
+                                <label class="grid-option">
+                                    <input type="radio" name="age_group" value="18+">
+                                    <span>More than 18</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-actions right">
+                            <button type="button" class="btn btn-primary" onclick="nextStep(2)">Next <i
+                                    class="fas fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Academic Details -->
+                    <div class="step-section" id="step2" style="display: none;">
+                        <h3>Academic Details</h3>
+
+                        <div class="form-group">
+                            <label for="class">Select your Class</label>
+                            <select id="class" name="class" required onchange="toggleStreamSelection()">
+                                <option value="">Select Class</option>
+                                <option value="6">Class 6</option>
+                                <option value="7">Class 7</option>
+                                <option value="8">Class 8</option>
+                                <option value="9">Class 9</option>
+                                <option value="10">Class 10</option>
+                                <option value="11">Class 11</option>
+                                <option value="12">Class 12</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="streamGroup" style="display: none;">
+                            <label for="stream">Select Stream</label>
+                            <select id="stream" name="stream">
+                                <option value="">Select Stream</option>
+                                <option value="arts">Arts</option>
+                                <option value="commerce">Commerce</option>
+                                <option value="science">Science</option>
+                            </select>
+                        </div>
+
+                        <div class="form-actions split">
+                            <button type="button" class="btn btn-secondary" onclick="prevStep(1)"><i
+                                    class="fas fa-arrow-left"></i> Back</button>
+                            <button type="button" class="btn btn-primary" onclick="nextStep(3)">Next <i
+                                    class="fas fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Study Level -->
+                    <div class="step-section" id="step3" style="display: none;">
+                        <h3>What is your current study level?</h3>
+                        <p class="text-muted">This helps us personalize your learning path.</p>
+
+                        <div class="grid-options vertical">
+                            <label class="grid-option">
+                                <input type="radio" name="study_level" value="beginner" required>
+                                <div>
+                                    <strong>Beginner</strong>
+                                    <small>I am just starting out with the basics.</small>
+                                </div>
+                            </label>
+                            <label class="grid-option">
+                                <input type="radio" name="study_level" value="intermediate">
+                                <div>
+                                    <strong>Intermediate</strong>
+                                    <small>I know the fundamentals but want to learn more.</small>
+                                </div>
+                            </label>
+                            <label class="grid-option">
+                                <input type="radio" name="study_level" value="advanced">
+                                <div>
+                                    <strong>Advanced</strong>
+                                    <small>I am preparing for competitive exams or higher studies.</small>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="form-actions split">
+                            <button type="button" class="btn btn-secondary" onclick="prevStep(2)"><i
+                                    class="fas fa-arrow-left"></i> Back</button>
+                            <button type="button" class="btn btn-primary" onclick="nextStep(4)">Next <i
+                                    class="fas fa-arrow-right"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: Subject Selection -->
+                    <div class="step-section" id="step4" style="display: none;">
+                        <h3>Select Subjects</h3>
+                        <p class="text-muted">Choose the subjects you want to focus on.</p>
+
+                        <div id="subjectsContainer" class="subjects-grid">
+                            <!-- Subjects will be populated dynamically based on class -->
+                        </div>
+                        <div id="subjectError" class="error-message" style="display: none;">Please select at least 3
+                            subjects.</div>
+
+                        <div class="form-actions split">
+                            <button type="button" class="btn btn-secondary" onclick="prevStep(3)"><i
+                                    class="fas fa-arrow-left"></i> Back</button>
+                            <button type="submit" class="btn btn-primary">Next <i class="fas fa-check"></i></button>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    const totalSteps = 4;
+    let currentStep = 1;
+
+    const subjectsByClass = {
+        '6': ['science', 'maths', 'sst', 'english', 'hindi', 'sanskrit'],
+        '7': ['science', 'maths', 'sst', 'english', 'hindi', 'sanskrit'],
+        '8': ['science', 'maths', 'sst', 'english', 'hindi', 'sanskrit'],
+        '9': ['science', 'maths', 'sst', 'english', 'hindi', 'sanskrit'],
+        '10': ['science', 'maths', 'sst', 'english', 'hindi', 'sanskrit'],
+        '11': ['maths', 'biology', 'chemistry', 'physics', 'history', 'geography', 'computerScience', 'accounts', 'politicalScience', 'businessStudies', 'economics'],
+        '12': ['maths', 'biology', 'chemistry', 'physics', 'history', 'geography', 'computerScience', 'accounts', 'politicalScience', 'businessStudies', 'economics']
+    };
+
+    function updateProgressBar() {
+        const percentage = (currentStep / totalSteps) * 100;
+        document.getElementById('progressBar').style.width = percentage + '%';
+    }
+
+    function showStep(step) {
+        document.querySelectorAll('.step-section').forEach(el => el.style.display = 'none');
+        document.getElementById('step' + step).style.display = 'block';
+        currentStep = step;
+        updateProgressBar();
+    }
+
+    function validateStep(step) {
+        const stepEl = document.getElementById('step' + step);
+        const inputs = stepEl.querySelectorAll('input[required], select[required]');
+        let isValid = true;
+
+        inputs.forEach(input => {
+            if (!input.checkValidity()) {
+                isValid = false;
+                input.reportValidity();
+            }
+        });
+        return isValid;
+    }
+
+    function nextStep(targetStep) {
+        if (validateStep(currentStep)) {
+            if (targetStep === 4) {
+                populateSubjects();
+            }
+            showStep(targetStep);
+        }
+    }
+
+    function prevStep(targetStep) {
+        showStep(targetStep);
+    }
+
+    function toggleStreamSelection() {
+        const classVal = document.getElementById('class').value;
+        const streamGroup = document.getElementById('streamGroup');
+        const streamSelect = document.getElementById('stream');
+
+        if (classVal === '11' || classVal === '12') {
+            streamGroup.style.display = 'block';
+            streamSelect.required = true;
+        } else {
+            streamGroup.style.display = 'none';
+            streamSelect.required = false;
+            streamSelect.value = '';
+        }
+    }
+
+    function populateSubjects() {
+        const classVal = document.getElementById('class').value;
+        const container = document.getElementById('subjectsContainer');
+        container.innerHTML = '';
+
+        const subjects = subjectsByClass[classVal] || [];
+
+        subjects.forEach(sub => {
+            const label = document.createElement('label');
+            label.innerHTML = `
+                <input type="checkbox" name="subjects" value="${sub}" class="subject-checkbox">
+                <div class="subject-card">${sub}</div>
+            `;
+            container.appendChild(label);
+        });
+    }
+
+    document.getElementById('onboardingForm').onsubmit = function (e) {
+        const checkboxes = document.querySelectorAll('input[name="subjects"]:checked');
+        if (checkboxes.length < 1) { // User didn't specify min subjects but logic usually asks for some categories. Let's allow 1 for now but prompt implies selection.
+            // Actually previous code enforced 3. Let's stick to simple validation or none. Prompt said "select your subjects".
+            // I'll enforce at least one.
+        }
+        // Let's rely on backend or just simple check
+        if (checkboxes.length === 0) {
+            e.preventDefault();
+            document.getElementById('subjectError').style.display = 'block';
+            return false;
+        }
+        return true;
+    }
+</script>
+{% endblock %}

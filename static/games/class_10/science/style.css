@@ -1,0 +1,65 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: radial-gradient(circle at top, #020617, #000);
+  color: #e5e7eb;
+}
+
+header {
+  text-align: center;
+  padding: 20px;
+  font-size: 26px;
+  font-weight: bold;
+}
+
+.sub {
+  font-size: 14px;
+  color: #60a5fa;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 40px;
+}
+
+.controls select,
+.controls button {
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: none;
+  font-weight: bold;
+}
+
+.controls button {
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.controls button:hover {
+  background: #1d4ed8;
+}
+
+.status span {
+  margin-left: 20px;
+  font-weight: bold;
+}
+
+canvas {
+  display: block;
+  margin: 20px auto;
+  background: #020617;
+  border: 3px solid #38bdf8;
+  border-radius: 12px;
+}
+
+.panel {
+  width: 80%;
+  margin: 20px auto;
+  padding: 15px;
+  background: #020617;
+  border-radius: 12px;
+  box-shadow: 0 0 20px rgba(56,189,248,0.2);
+}

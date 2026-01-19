@@ -1,0 +1,96 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: radial-gradient(circle at top, #eef8f0, #dff0e4);
+  overflow: hidden;
+}
+
+header {
+  text-align: center;
+  padding: 8px 0 4px;
+}
+
+h1 {
+  margin: 0;
+  font-weight: 900;
+  color: #1b5e20;
+}
+
+p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #2e7d32;
+}
+
+#ui {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+/* 🔽 CONTROLS MADE SMALL */
+#controls {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  pointer-events: auto;
+}
+
+button {
+  padding: 8px 12px;              /* 🔽 smaller padding */
+  border-radius: 14px;            /* 🔽 smaller radius */
+  border: none;
+  background: white;
+  font-weight: 600;
+  font-size: 13px;                /* 🔽 smaller text */
+  cursor: pointer;
+  min-width: 90px;                /* 🔽 prevents tall blocks */
+  height: 40px;                   /* 🔽 fixed height */
+  box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+}
+
+/* Discoveries */
+#info {
+  width: 300px;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+#info h3 {
+  margin: 0;
+  font-size: 14px;
+  color: #1b5e20;
+}
+
+.discovery {
+  background: white;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+  animation: pop 0.25s ease;
+}
+
+.discovery:nth-child(n+6) {
+  opacity: 0.4;
+}
+
+@keyframes pop {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+canvas {
+  display: block;
+}

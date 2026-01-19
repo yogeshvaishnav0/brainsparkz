@@ -1,0 +1,906 @@
+{% extends "base.html" %}
+
+{% block title %}Student Home - BrainSparkz{% endblock %}
+
+{% block extra_head %}
+<style>
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-content {
+        background-color: white;
+        margin: 3rem 28rem;
+        padding: 20px;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 500px;
+        max-height: 85vh;
+        overflow-y: auto;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .modal-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .close-btn {
+        background: none;
+        border: none;
+        font-size: 24px;
+        cursor: pointer;
+        color: #6b7280;
+        padding: 0;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .close-btn:hover {
+        color: #374151;
+    }
+
+    .close-btn:hover {
+        color: #374151;
+    }
+
+    /* Mobile Responsive Styles for Subject Dropdown */
+    @media (max-width: 768px) {
+
+
+
+
+        /* Hide Sidebar on Mobile as per request (since toggle is removed) */
+        .sidebar {
+            display: none;
+        }
+
+        /* Adjust header stats layout for mobile */
+        .header-stats {
+            gap: 8px;
+            flex-wrap: wrap;
+            /* allow wrapping if needed */
+        }
+
+        .stat-badge {
+            font-size: 0.85rem;
+            padding: 5px 10px;
+        }
+
+        .home-header h1 {
+            font-size: 1.2rem;
+            /* Reduce title size on mobile to fit dropdown */
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="student-home">
+    <!-- Header -->
+    <header class="home-header">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <!-- Mobile menu removed as per request -->
+            <h1 onclick="window.location.reload()">{{ translations.get('websiteName', 'BrainSparkz') }}</h1>
+        </div>
+
+        <div class="header-stats">
+            <!-- Mobile Subject Dropdown -->
+            <div class="mobile-subject-wrapper" style="display: none;">
+                <select id="mobileSubjectSelect" onchange="handleMobileSubjectChange(this)" class="mobile-select">
+                    {% for subject in subjects %}
+                    <option value="{{ subject }}">{{ subject }}</option>
+                    {% endfor %}
+                    <option value="ADD_NEW">+ Add Subject</option>
+                </select>
+            </div>
+
+            <div class="stat-badge streak">
+                🔥 {{ user.day_streak }} {{ translations.get('dayStreak', 'Day Streak') }}
+            </div>
+            <div class="stat-badge xp" onclick="celebrateXP()" style="cursor: pointer; transition: transform 0.2s;">
+                ⭐ {{ user.xp }} {{ translations.get('xpPoints', 'XP') }}
+            </div>
+            <button class="profile-btn" onclick="showProfileModal()">
+                <i class="fas fa-user"></i>
+            </button>
+
+            <!-- Mobile Leaderboard Button -->
+            <button class="mobile-action-btn" onclick="window.location.href='{{ url_for('main.leaderboard') }}'">
+                <i class="fas fa-trophy"></i>
+            </button>
+
+
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="home-content">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <h2 data-translate="selectSubjects">Select Subjects</h2>
+            <ul class="subject-list">
+                {% for subject in subjects %}
+                <li class="subject-item">
+                    <button class="subject-btn {% if loop.first %}active{% endif %}"
+                        onclick="selectSubject('{{ subject }}', this)" data-translate="subjects.{{ subject }}"
+                        data-subject="{{ subject }}">
+                        {{ subject }}
+                    </button>
+                </li>
+                {% endfor %}
+            </ul><br>
+
+            <button id="manage-subjects-btn" class="manage-subjects-btn" onclick="openSubjectModal()">
+                <i class="fas fa-plus"></i>
+                <span>Add More Subjects</span>
+            </button>
+
+            <button class="leaderboard-btn" onclick="window.location.href='{{ url_for('main.leaderboard') }}'">
+                <i class="fas fa-trophy"></i>
+                <span data-translate="leaderboard">Leaderboard</span>
+            </button>
+
+            <div style="flex-grow: 1;"></div> <!-- Spacer -->
+
+
+        </aside>
+        <div class="sidebar-overlay" onclick="toggleMobileMenu()"></div>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <div id="subjectContent">
+                {% if subjects %}
+                <div class="subject-header">
+                    <h2 id="subjectTitle" data-translate="subjects.{{ subjects[0] }}">{{ subjects[0] }}</h2>
+                    <p>Progress through chapters to unlock new content</p>
+                </div>
+
+                <div class="chapters-list" id="chaptersList">
+                    <!-- Chapters will be loaded here -->
+                </div>
+                {% else %}
+                <div class="no-subjects">
+                    <p>Please select subjects from the sidebar</p>
+                </div>
+                {% endif %}
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Summary Modal -->
+<div id="summaryModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" id="summaryTitle">Chapter Summary</h3>
+            <button class="close-btn" onclick="closeSummaryModal()">&times;</button>
+        </div>
+        <div id="summaryContent">
+            <!-- Summary content will be loaded here -->
+        </div>
+        <button class="btn btn-primary full-width" onclick="completeSummary()" data-translate="markAsComplete">
+            Mark as Complete
+        </button>
+    </div>
+</div>
+
+<!-- Activities Modal -->
+<div id="activitiesModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" id="activitiesTitle">Chapter Activities</h3>
+            <button class="close-btn" onclick="closeActivitiesModal()">&times;</button>
+        </div>
+        <div id="activitiesContent">
+            <h4>Home Activities:</h4>
+            <ul style="margin: 16px 0; padding-left: 20px;">
+                <li>Research and write a brief report on today's chapter topic</li>
+                <li>Create a mind map of the key concepts learned</li>
+                <li>Discuss the topic with family members or friends</li>
+                <li>Find real-world examples related to the chapter</li>
+                <li>Practice the concepts with additional exercises</li>
+            </ul>
+        </div>
+        <div id="activityUploadSection"
+            style="display: none; margin-top: 20px; border-top: 1px solid #e5e7eb; padding-top: 20px;">
+            <p style="margin-bottom: 10px; font-weight: 500;">Upload a photo of your activity to complete this task and
+                unlock Deep Dive:</p>
+            <input type="file" id="activityProof" accept="image/*" style="margin-bottom: 10px; width: 100%;">
+            <br>
+            <button class="btn btn-primary full-width" onclick="submitActivityForm()" id="submitActivityBtn">
+                Submit & Complete
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Celebration Overlay -->
+<div id="celebrationOverlay"
+    style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 10000; text-align: center; background: rgba(255, 255, 255, 0.95); padding: 40px; border-radius: 30px; border: 5px solid #ffd54f; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+    <div style="font-size: 4rem; margin-bottom: 10px;">🎉</div>
+    <h2 style="font-size: 2.5rem; margin-bottom: 15px; color: #37474f;">Awesome!</h2>
+    <p style="font-size: 1.5rem; font-weight: bold; color: #78909c;">Current XP</p>
+    <p style="font-size: 3rem; font-weight: 900; color: #4fc3f7; margin-top: 5px;"><span id="celebrationXP">0</span></p>
+</div>
+
+<!-- Profile Modal -->
+<div id="profileModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title" data-translate="profile">Profile</h3>
+            <button class="close-btn" onclick="closeProfileModal()">&times;</button>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 20px;">
+            <div id="avatarDisplay" style="margin-bottom: 10px; display: flex; justify-content: center;">
+                <img id="currentAvatarImg" src="/static/images/avatars/avatar_{{ user.avatar }}.gif"
+                    onerror="this.src='https://api.dicebear.com/7.x/avataaars/svg?seed={{ user.username }}'"
+                    style="width: 100px; height: 100px; border-radius: 50%; border: 3px solid #4f46e5; object-fit: cover;">
+            </div>
+
+            <!-- Avatar Selection Grid -->
+            <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 20px;">
+                {% for i in range(6) %}
+                <div class="avatar-option {% if user.xp < (i * 300) %}locked{% endif %}" onclick="selectAvatar({{ i }})"
+                    data-avatar="{{ i }}"
+                    style="padding: 5px; border-radius: 50%; overflow: hidden; width: 60px; height: 60px; display: flex; align-items: center; justify-content: center;">
+                    {% if user.xp >= (i * 300) %}
+                    <img src="/static/images/avatars/avatar_{{ i }}.gif"
+                        onerror="this.src='https://api.dicebear.com/7.x/avataaars/svg?seed=user{{ i }}'"
+                        style="width: 100%; height: 100%; object-fit: cover; border-radius: 50%;">
+                    {% else %}
+                    <i class="fas fa-lock"></i>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div
+                style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; font-size: 10px; color: #6b7280; margin-bottom: 20px;">
+                <div>Free</div>
+                <div>300 XP</div>
+                <div>600 XP</div>
+                <div>900 XP</div>
+                <div>1200 XP</div>
+                <div>1500 XP</div>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 14px; margin-bottom: 20px;">
+            <div><strong>Full Name:</strong><br>{{ user.full_name }}</div>
+            <div><strong>Gender:</strong><br>{{ user.gender.title() }}</div>
+            <div><strong>Class:</strong><br>{{ user.class }}</div>
+            <div><strong>Age Group:</strong><br>{{ user.age_group }}</div>
+            <div><strong>Study Level:</strong><br>{{ user.study_level.title() if user.study_level else 'N/A' }}</div>
+            {% if user.stream %}
+            <div><strong>Stream:</strong><br>{{ user.stream.title() }}</div>
+            {% endif %}
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label for="languageSelect" data-translate="selectLanguage">Select Language</label>
+            <select id="profileLanguageSelect" onchange="changeLanguage(this.value)"
+                style="width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #e5e7eb; border-radius: 4px;">
+                <option value="en">English</option>
+                <option value="hi">हिंदी</option>
+            </select>
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+            <button class="btn btn-primary" onclick="saveProfile()" data-translate="saveChanges" style="flex: 1;">
+                Save Changes
+            </button>
+            <button class="btn btn-secondary" onclick="logout()" data-translate="logout" style="flex: 1;">
+                Logout
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Subject Management Modal -->
+<div id="subjectModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Manage Subjects</h3>
+            <button class="close-btn" onclick="closeSubjectModal()">&times;</button>
+        </div>
+        <p style="margin-bottom: 20px; color: #6b7280;">Choose subjects you want to study. Current class: {{ user.class
+            }}</p>
+
+        <div id="availableSubjectsList" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px;">
+            <!-- Subject checkboxes will be loaded here -->
+        </div>
+
+        <div style="display: flex; gap: 12px;">
+            <button class="btn btn-primary" onclick="saveSubjects()" style="flex: 1;">
+                Save Subjects
+            </button>
+            <button class="btn btn-secondary" onclick="closeSubjectModal()" style="flex: 1;">
+                Cancel
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Initialize currentSubject from LocalStorage if available, else default to first
+    const savedSubject = localStorage.getItem('currentSubject');
+    // Ensure saved subject is in the available list (passed from backend)
+    const availableSubjects = {{ subjects | tojson }};
+    let currentSubject = (savedSubject && availableSubjects.includes(savedSubject))
+        ? savedSubject
+        : '{{ subjects[0] if subjects else "" }}';
+    let currentChapter = '';
+    let selectedAvatar = {{ user.avatar }};
+    let userClass = '{{ user.class }}';
+    const userProgress = {{ progress | tojson }};
+    let userSubjects = {{ subjects | tojson }};
+    let summaryTimeout;
+
+    // Mobile menu toggle
+    // Mobile menu toggle removed
+
+    // Available subjects modal
+    function openSubjectModal() {
+        const list = document.getElementById('availableSubjectsList');
+        const available = syllabusByClassAndSubject[userClass] || {};
+
+        let html = '';
+        Object.keys(available).forEach(subject => {
+            const isSelected = userSubjects.some(s => s.toLowerCase() === subject.toLowerCase());
+            html += `
+                <label style="display: flex; align-items: center; padding: 12px; border: 1px solid #e5e7eb; border-radius: 8px; cursor: pointer;">
+                    <input type="checkbox" name="subject-choice" value="${subject}" ${isSelected ? 'checked' : ''} style="margin-right: 12px; width: 20px; height: 20px;">
+                    <span style="font-weight: 500; color: #374151;">${subject.charAt(0).toUpperCase() + subject.slice(1)}</span>
+                </label>
+            `;
+        });
+
+        list.innerHTML = html || '<p>No subjects available for your class.</p>';
+        document.getElementById('subjectModal').style.display = 'block';
+    }
+
+    function closeSubjectModal() {
+        document.getElementById('subjectModal').style.display = 'none';
+    }
+
+    async function saveSubjects() {
+        const checkboxes = document.querySelectorAll('input[name="subject-choice"]:checked');
+        const selected = Array.from(checkboxes).map(cb => cb.value);
+
+        if (selected.length === 0) {
+            showToast('Please select at least one subject', 'warning');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/update_subjects', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ subjects: selected })
+            });
+
+            const result = await response.json();
+            if (result.success) {
+                showToast('Subjects updated successfully!', 'success');
+                setTimeout(() => window.location.reload(), 1000);
+            } else {
+                showToast(result.error || 'Failed to update subjects', 'error');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showToast('Failed to update subjects', 'error');
+        }
+    }
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function () {
+        if (currentSubject) {
+            loadChapters(currentSubject);
+
+            // Set active button state based on restored subject
+            updateSubjectSelectionUI(currentSubject);
+        }
+
+        // Set language selector
+        const savedLanguage = localStorage.getItem('BrainSparkz-language') || 'en';
+        const selectors = ['profileLanguageSelect', 'languageSelect'];
+        selectors.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = savedLanguage;
+        });
+    });
+
+    function selectSubject(subject, button) {
+
+        // Update current subject
+        currentSubject = subject;
+        localStorage.setItem('currentSubject', subject);
+
+        // Update subject title
+        const titleEl = document.getElementById('subjectTitle');
+        if (titleEl) {
+            titleEl.setAttribute('data-translate', `subjects.${subject}`);
+            titleEl.textContent = subject; // Fallback
+        }
+
+        // Load chapters
+        loadChapters(subject);
+
+        // Sync UI (Sidebar Buttons & Mobile Dropdown)
+        updateSubjectSelectionUI(subject);
+    }
+
+    function updateSubjectSelectionUI(subject) {
+        // 1. Sidebar Buttons
+        document.querySelectorAll('.subject-btn').forEach(btn => btn.classList.remove('active'));
+        const activeBtn = document.querySelector(`.subject-btn[data-subject="${subject}"]`);
+        if (activeBtn) activeBtn.classList.add('active');
+
+        // 2. Mobile Dropdown
+        const dropdown = document.getElementById('mobileSubjectSelect');
+        if (dropdown) dropdown.value = subject;
+    }
+
+    function handleMobileSubjectChange(select) {
+        const value = select.value;
+        if (value === 'ADD_NEW') {
+            // Reset selection back to current subject effectively (or just leave it until modal closes)
+            select.value = currentSubject;
+            openSubjectModal();
+        } else {
+            selectSubject(value, null);
+        }
+    }
+
+    function loadChapters(subject) {
+        const classSyllabus = syllabusByClassAndSubject[userClass] || {};
+        const chapters = classSyllabus[subject] || [];
+        const chaptersList = document.getElementById('chaptersList');
+        const progress = userProgress[subject] || {};
+
+        chaptersList.innerHTML = '';
+
+        chapters.forEach((chapter, index) => {
+            const isUnlocked = index === 0 || (progress[chapters[index - 1]] && progress[chapters[index - 1]].activities);
+            const chapterProgress = progress[chapter] || {
+                summary: false,
+                quiz: false,
+                game: false,
+                activities: false
+            };
+
+            const chapterCard = document.createElement('div');
+            chapterCard.className = `chapter-card ${!isUnlocked ? 'locked' : ''}`;
+
+            chapterCard.innerHTML = `
+                <h3 class="chapter-title">${chapter}</h3>
+                <div class="progress-flow">
+                    <div class="hexagon-step">
+                        <div class="hexagon ${isUnlocked ? (chapterProgress.summary ? 'completed' : 'active') : 'disabled'}" 
+                             onclick="${isUnlocked ? `openSummary('${chapter}')` : ''}">
+                            📖
+                        </div>
+                        <span class="step-label" data-translate="summary">Summary</span>
+                    </div>
+                    
+                    <div class="connection-line"></div>
+                    
+                    <div class="hexagon-step">
+                        <div class="hexagon ${isUnlocked && chapterProgress.summary ? (chapterProgress.quiz ? 'completed' : 'active') : 'disabled'}" 
+                             onclick="${isUnlocked && chapterProgress.summary ? `openQuiz('${subject}', '${chapter}')` : ''}">
+                            ❓
+                        </div>
+                        <span class="step-label" data-translate="quiz">Quiz</span>
+                    </div>
+                    
+                    <div class="connection-line"></div>
+                    
+                    <div class="hexagon-step">
+                        <div class="hexagon ${isUnlocked && chapterProgress.quiz ? (chapterProgress.game ? 'completed' : 'active') : 'disabled'}" 
+                             onclick="${isUnlocked && chapterProgress.quiz ? `openGame('${subject}', '${chapter}')` : ''}">
+                            🎮
+                        </div>
+                        <span class="step-label" data-translate="game">Game</span>
+                    </div>
+                    
+                    <div class="connection-line"></div>
+                    
+                    <div class="hexagon-step">
+                        <div class="hexagon ${isUnlocked && chapterProgress.game ? (chapterProgress.activities ? 'completed' : 'active') : 'disabled'}" 
+                             onclick="${isUnlocked && chapterProgress.game ? `openActivities('${chapter}')` : ''}">
+                            📝
+                        </div>
+                        <span class="step-label" data-translate="activities">Activities</span>
+                    </div>
+                    
+                    <div class="connection-line"></div>
+                    
+                    <div class="hexagon-step">
+                        <div class="hexagon ${isUnlocked && chapterProgress.activities ? (chapterProgress.deepdive ? 'completed' : 'active') : 'disabled'}" 
+                             onclick="${isUnlocked && chapterProgress.activities ? `openDeepDive('${chapter}')` : ''}">
+                            🚀
+                        </div>
+                        <span class="step-label">Deep Dive</span>
+                    </div>
+                </div>
+            `;
+
+            chaptersList.appendChild(chapterCard);
+        });
+
+        // Re-translate new content
+        const savedLanguage = localStorage.getItem('BrainSparkz-language') || 'en';
+        changeLanguage(savedLanguage);
+    }
+
+    async function openSummary(chapter) {
+        try {
+            document.getElementById('summaryTitle').textContent = `${chapter} - Summary`;
+            document.getElementById('summaryContent').innerHTML = `
+                <div style="text-align: center; padding: 20px;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #4f46e5;"></i>
+                    <p style="margin-top: 10px; color: #6b7280;">Generating summary with AI...</p>
+                </div>
+            `;
+
+            // Hide button initially and clear any pending timeout
+            const completeBtn = document.querySelector('#summaryModal .btn-primary');
+            completeBtn.style.display = 'none';
+            if (summaryTimeout) clearTimeout(summaryTimeout);
+
+            document.getElementById('summaryModal').style.display = 'block';
+
+            const response = await fetch('/ai/generate/summary', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    subject: currentSubject,
+                    chapter: chapter,
+                    class: userClass,
+                    language: localStorage.getItem('BrainSparkz-language') || 'en'
+                })
+            });
+
+            const data = await response.json();
+            const content = data.content || 'Summary content unavailable.';
+
+            document.getElementById('summaryContent').innerHTML = `<div style="line-height: 1.6;">${content}</div>`;
+            currentChapter = chapter;
+
+            // Show after 15 seconds
+            summaryTimeout = setTimeout(() => {
+                const completeBtn = document.querySelector('#summaryModal .btn-primary');
+                if (completeBtn) completeBtn.style.display = 'block';
+            }, 15000);
+
+        } catch (error) {
+            console.error('Error loading summary:', error);
+            document.getElementById('summaryContent').innerHTML = `<p style="color: red;">Failed to generate summary. Please try again.</p>`;
+        }
+    }
+
+    async function openActivities(chapter) {
+        try {
+            document.getElementById('activitiesTitle').textContent = `${chapter} - Activities`;
+            document.getElementById('activitiesContent').innerHTML = `
+                <div style="text-align: center; padding: 20px;">
+                    <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #4f46e5;"></i>
+                    <p style="margin-top: 10px; color: #6b7280;">Designing activity with AI...</p>
+                </div>
+            `;
+            document.getElementById('activitiesModal').style.display = 'block';
+
+            const response = await fetch('/ai/generate/activity', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    subject: currentSubject,
+                    chapter: chapter,
+                    class: userClass,
+                    language: localStorage.getItem('BrainSparkz-language') || 'en'
+                })
+            });
+
+            const data = await response.json();
+
+            let html = '';
+            if (data.title) {
+                html += `<h4>${data.title}</h4>`;
+                html += `<p><strong>Objective:</strong> ${data.objective}</p>`;
+
+                if (data.materials && data.materials.length > 0) {
+                    html += `<h5>Materials Needed:</h5><ul>`;
+                    data.materials.forEach(m => html += `<li>${m}</li>`);
+                    html += `</ul>`;
+                }
+
+                if (data.steps && data.steps.length > 0) {
+                    html += `<h5>Instructions:</h5><ol>`;
+                    data.steps.forEach(s => html += `<li>${s}</li>`);
+                    html += `</ol>`;
+                }
+            } else {
+                html = '<p>Activity unavailable.</p>';
+            }
+
+            document.getElementById('activitiesContent').innerHTML = html;
+
+            // Show upload section
+            document.getElementById('activityUploadSection').style.display = 'block';
+
+            currentChapter = chapter;
+        } catch (error) {
+            console.error('Error loading activities:', error);
+            document.getElementById('activitiesContent').innerHTML = `<p style="color: red;">Failed to generate activity. Please try again.</p>`;
+        }
+    }
+
+    async function openDeepDive(chapter) {
+        try {
+            const response = await fetch(`/api/get_chapter_content/${userClass}/${currentSubject}/${chapter}`);
+            const data = await response.json();
+            const content = data.deepdive || 'Deep dive content coming soon...';
+
+            document.getElementById('summaryTitle').textContent = `${chapter} - Deep Dive`;
+            document.getElementById('summaryContent').innerHTML = `<p style="margin-bottom: 20px; line-height: 1.6;">${content}</p>`;
+
+            const completeBtn = document.querySelector('#summaryModal .btn-primary');
+            const originalOnclick = completeBtn.getAttribute('onclick');
+            completeBtn.setAttribute('onclick', 'completeDeepDive()');
+
+            document.getElementById('summaryModal').style.display = 'block';
+
+            const closeBtn = document.querySelector('#summaryModal .close-btn');
+            closeBtn.onclick = function () {
+                closeSummaryModal();
+                completeBtn.setAttribute('onclick', originalOnclick);
+            };
+
+            currentChapter = chapter;
+        } catch (error) {
+            console.error('Error loading deep dive:', error);
+            showToast('Failed to load deep dive', 'error');
+        }
+    }
+
+    function completeDeepDive() {
+        updateProgress(currentSubject, currentChapter, 'deepdive');
+        closeSummaryModal();
+    }
+
+    function completeSummary() {
+        updateProgress(currentSubject, currentChapter, 'summary');
+        closeSummaryModal();
+    }
+
+    async function submitActivityForm() {
+        const fileInput = document.getElementById('activityProof');
+        const file = fileInput.files[0];
+
+        if (!file) {
+            showToast('Please upload an image of your activity!', 'warning');
+            return;
+        }
+
+        const btn = document.getElementById('submitActivityBtn');
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading...';
+
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('subject', currentSubject);
+        formData.append('chapter', currentChapter);
+
+        try {
+            const response = await fetch('/api/submit_activity', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                showToast(`Task completed! +${result.awarded ? '40' : '0'} XP earned!`, 'success');
+
+                const xpElement = document.querySelector('.stat-badge.xp');
+                if (xpElement) xpElement.innerHTML = `⭐ ${result.new_xp} XP`;
+
+                // Update local tracking
+                if (!userProgress[currentSubject]) userProgress[currentSubject] = {};
+                if (!userProgress[currentSubject][currentChapter]) userProgress[currentSubject][currentChapter] = {};
+                userProgress[currentSubject][currentChapter]['activities'] = true;
+
+                loadChapters(currentSubject);
+                closeActivitiesModal();
+
+            } else {
+                showToast(result.message || 'Upload failed', 'error');
+            }
+        } catch (error) {
+            console.error('Error uploading activity:', error);
+            showToast('Error uploading activity', 'error');
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = 'Submit & Complete';
+        }
+    }
+
+    function closeSummaryModal() {
+        document.getElementById('summaryModal').style.display = 'none';
+    }
+
+    function openQuiz(subject, chapter) {
+        window.location.href = `/quiz/${subject}/${chapter}`;
+    }
+
+    function openGame(subject, chapter) {
+        window.location.href = `/game/${subject}/${chapter}`;
+    }
+
+    function closeActivitiesModal() {
+        document.getElementById('activitiesModal').style.display = 'none';
+        const fileInput = document.getElementById('activityProof');
+        if (fileInput) fileInput.value = '';
+        const uploadSection = document.getElementById('activityUploadSection');
+        if (uploadSection) uploadSection.style.display = 'none';
+    }
+
+    function showProfileModal() {
+        document.getElementById('profileModal').style.display = 'block';
+    }
+
+    function closeProfileModal() {
+        document.getElementById('profileModal').style.display = 'none';
+    }
+
+    function selectAvatar(avatarId) {
+        const avatarOption = document.querySelector(`[data-avatar="${avatarId}"]`);
+        if (avatarOption.classList.contains('locked')) {
+            showToast('This avatar is locked. Earn more XP to unlock it!', 'warning');
+            return;
+        }
+
+        selectedAvatar = avatarId;
+
+        // Update main avatar display with GIF
+        const avatarImg = document.getElementById('currentAvatarImg');
+        if (avatarImg) {
+            avatarImg.src = `/static/images/avatars/avatar_${avatarId}.gif`;
+        }
+
+        // Update selection highlight
+        document.querySelectorAll('.avatar-option').forEach(option => {
+            option.style.border = '2px solid transparent';
+        });
+        avatarOption.style.border = '2px solid #4f46e5';
+    }
+
+    function saveProfile() {
+        // In a real implementation, you would send this to the server
+        showToast('Profile updated successfully!', 'success');
+        closeProfileModal();
+    }
+
+    function toggleMobileMenu() {
+        const sidebar = document.querySelector('.sidebar');
+        const overlay = document.querySelector('.sidebar-overlay');
+        sidebar.classList.toggle('open');
+        overlay.classList.toggle('visible');
+    }
+
+    function logout() {
+        window.location.href = '/logout';
+    }
+
+    // Close modals when clicking outside
+    window.onclick = function (event) {
+        const modals = document.querySelectorAll('.modal');
+        modals.forEach(modal => {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+    }
+</script>
+
+<!-- Canvas Confetti -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script>
+    function celebrateXP() {
+        const xpElement = document.querySelector('.stat-badge.xp');
+        if (!xpElement) return;
+
+        // Extract number from text (e.g. "⭐ 50 XP")
+        const currentXP = parseInt(xpElement.innerText.replace(/\D/g, '')) || 0;
+
+        if (currentXP <= 0) return;
+        // 0. Play Sound
+        const audio = new Audio('/static/sounds/xp_celebration.mp3');
+        audio.play().catch(e => console.log('Audio play failed:', e));
+
+        // 1. Confetti Animation
+        const duration = 3000;
+        const animationEnd = Date.now() + duration;
+        const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
+
+        const randomInRange = (min, max) => Math.random() * (max - min) + min;
+
+        const interval = setInterval(function () {
+            const timeLeft = animationEnd - Date.now();
+
+            if (timeLeft <= 0) {
+                return clearInterval(interval);
+            }
+
+            const particleCount = 50 * (timeLeft / duration);
+
+            // multiple origins
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+        }, 250);
+
+        // 2. Show Text Overlay
+        const overlay = document.getElementById('celebrationOverlay');
+        const xpText = document.getElementById('celebrationXP');
+
+        if (overlay && xpText) {
+            xpText.textContent = currentXP;
+            overlay.style.display = 'block';
+            overlay.classList.add('animate__animated', 'animate__zoomIn'); // If animate.css is available, else just block
+
+            // Hide after 3 seconds
+            setTimeout(() => {
+                overlay.style.display = 'none';
+            }, 3000);
+        }
+    }
+</script>
+
+<style>
+    .avatar-option {
+        width: 40px;
+        height: 40px;
+        border: 2px solid transparent;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .avatar-option:not(.locked):hover {
+        border-color: #4f46e5;
+        background: #f0f4ff;
+    }
+
+    .avatar-option.locked {
+        opacity: 0.5;
+        cursor: not-allowed;
+        background: #f3f4f6;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}Authentication - BrainSparkz{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+    <div class="auth-container">
+        <div class="auth-card">
+
+            <!-- LOGIN VIEW -->
+            <div id="login-view" style="display: {% if mode == 'register' %}none{% else %}block{% endif %};">
+                <div class="auth-header">
+                    <h2 data-translate="login">Login</h2>
+                    <a href="{{ url_for('main.index') }}" class="back-btn">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                </div>
+
+                <div class="auth-content">
+                    <form method="POST" action="{{ url_for('auth.auth_page') }}" class="auth-form">
+                        <input type="hidden" name="action" value="login">
+                        <div class="form-group">
+                            <label for="login-email" data-translate="email">Email</label>
+                            <input type="email" id="login-email" name="email" required placeholder="name@example.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="login-password" data-translate="password">Password *</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="login-password" name="password" required>
+                                <button type="button" class="password-toggle"
+                                    onclick="togglePassword('login-password')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div style="text-align: right; margin-top: 5px;">
+                                <a href="{{ url_for('auth.forgot_password') }}" class="link-btn-style"
+                                    style="font-size: 0.85rem;">Forgot Password?</a>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary full-width" data-translate="login">
+                            Login
+                        </button>
+                    </form>
+
+                    <div class="divider">
+                        <span>OR</span>
+                    </div>
+
+                    <button type="button" class="google-btn">
+                        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google logo">
+                        <span>Continue with Google</span>
+                    </button>
+
+                    <div class="create-account-section">
+                        <p>Don't have an account?</p>
+                        <button onclick="toggleAuthMode('register')" class="link-btn-style"
+                            data-translate="createAccount">
+                            Sign up with Email
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- REGISTER VIEW -->
+            <div id="register-view" style="display: {% if mode == 'register' %}block{% else %}none{% endif %};">
+                <div class="auth-header">
+                    <h2 data-translate="register">Sign Up</h2>
+                    <a href="{{ url_for('main.index') }}" class="back-btn">
+                        <i class="fas fa-arrow-left"></i> Back
+                    </a>
+                </div>
+
+                <div class="auth-content">
+                    <form method="POST" action="{{ url_for('auth.auth_page') }}" class="auth-form">
+                        <input type="hidden" name="action" value="register">
+                        <div class="form-group">
+                            <label for="reg-email" data-translate="email">Email</label>
+                            <input type="email" id="reg-email" name="email" required placeholder="name@example.com">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="reg-password" data-translate="password">Password *</label>
+                            <div class="password-input-wrapper">
+                                <input type="password" id="reg-password" name="password" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('reg-password')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary full-width" data-translate="register">
+                            Create Account
+                        </button>
+                    </form>
+
+                    <div class="divider">
+                        <span>OR</span>
+                    </div>
+
+                    <button type="button" class="google-btn">
+                        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google logo">
+                        <span>Sign up with Google</span>
+                    </button>
+
+                    <div class="create-account-section">
+                        <p>Already have an account?</p>
+                        <button onclick="toggleAuthMode('login')" class="link-btn-style" data-translate="login">
+                            Login here
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- Modals for Error Handling -->
+{% if error == 'user_not_found' %}
+<div id="userNotFoundModal" class="modal" style="display: block;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>User Not Found</h3>
+            <span class="close-btn" onclick="closeModal('userNotFoundModal')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p>The user does not exist.</p>
+        </div>
+        <div class="modal-footer">
+            <button onclick="toggleAuthMode('register'); closeModal('userNotFoundModal')"
+                class="btn btn-primary">Register your account</button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if error == 'user_exists' %}
+<div id="userExistsModal" class="modal" style="display: block;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>User Already Exists</h3>
+            <span class="close-btn" onclick="closeModal('userExistsModal')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p>A user with this username already exists.</p>
+        </div>
+        <div class="modal-footer">
+            <button onclick="toggleAuthMode('login'); closeModal('userExistsModal')" class="btn btn-primary">Login with
+                this email</button>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+
+
+<script>
+    function toggleAuthMode(mode) {
+        if (mode === 'login') {
+            document.getElementById('login-view').style.display = 'block';
+            document.getElementById('register-view').style.display = 'none';
+            // Update URL construction if needed, but for spa-like feel just toggle
+        } else {
+            document.getElementById('login-view').style.display = 'none';
+            document.getElementById('register-view').style.display = 'block';
+        }
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    function togglePassword(inputId) {
+        const input = document.getElementById(inputId);
+        const icon = input.nextElementSibling.querySelector('i');
+
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+</script>
+{% endblock %}

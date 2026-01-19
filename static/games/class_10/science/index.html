@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Chemical Reaction Simulator Lab</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<header>
+  🧪 Chemical Reaction Simulator Lab
+  <div class="sub">Chemical Reactions & Equations</div>
+</header>
+
+<div class="controls">
+  <select id="reaction">
+    <option value="zn">Zinc + Copper Sulphate</option>
+    <option value="caco3">Calcium Carbonate (Heat)</option>
+    <option value="agno3">Silver Nitrate + Sodium Chloride</option>
+  </select>
+
+  <button onclick="startReaction()">Start Reaction</button>
+  <button onclick="resetLab()">Reset</button>
+
+  <div class="status">
+    <span id="type">Reaction: —</span>
+    <span id="energy">Energy: —</span>
+  </div>
+</div>
+
+<canvas id="canvas"></canvas>
+
+<div class="panel">
+  <h3>Reaction Equation</h3>
+  <p id="equation">—</p>
+</div>
+
+<div class="panel">
+  <h3>🧠 Discoveries</h3>
+  <div id="discoveries">Perform a reaction to see learning points.</div>
+</div>
+
+<div class="panel" id="balancePanel" style="display:none">
+  <h3>⚖️ Balance the Equation</h3>
+  <p id="unbalancedEq"></p>
+  <button onclick="balance()">Balance Equation</button>
+  <p id="balancedEq"></p>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: linear-gradient(#f3e5f5, #e1f5fe);
+  overflow: hidden;
+}
+
+#topbar {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  z-index: 10;
+}
+
+.logo {
+  font-size: 26px;
+  font-weight: 800;
+  color: #6a1b9a;
+}
+
+.subtitle {
+  font-size: 13px;
+  color: #4527a0;
+}
+
+#toolbar {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+  padding: 14px 20px;
+  background: rgba(255,255,255,0.7);
+  border-radius: 22px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.18);
+  z-index: 10;
+}
+
+.tool {
+  cursor: grab;
+  font-size: 22px;
+  background: white;
+  padding: 14px;
+  border-radius: 16px;
+  box-shadow: 0 6px 14px rgba(0,0,0,0.25);
+  transition: transform 0.2s;
+}
+
+.tool:hover {
+  transform: translateY(-6px) scale(1.1);
+}
+
+#discoveries {
+  position: absolute;
+  right: 16px;
+  top: 90px;
+  width: 260px;
+  z-index: 10;
+}
+
+.discoveries-title {
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #4a148c;
+}
+
+.discovery {
+  background: white;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 16px;
+  font-size: 13px;
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+  animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(30px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+canvas { display: block; }

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Game</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            padding: 50px;
+            background: #f0fdf4;
+        }
+
+        .score-box {
+            font-size: 2rem;
+            color: #16a34a;
+            margin: 20px 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            background: #4f46e5;
+            color: white;
+            border: none;
+            border-radius: 8px;
+        }
+
+        button:hover {
+            background: #4338ca;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Welcome to the World of Science!</h1>
+    <p>Collect points by clicking the button below.</p>
+
+    <div class="score-box">Score: <span id="score">0</span></div>
+
+    <button onclick="addPoint()">Click for Points!</button>
+    <br><br>
+    <button onclick="finishGame()" style="background: #16a34a;">Finish Game</button>
+
+    <script>
+        let score = 0;
+
+        function addPoint() {
+            score += 10;
+            document.getElementById('score').textContent = score;
+        }
+
+        function finishGame() {
+            // Send score to BrainSparkz
+            window.parent.postMessage({
+                type: 'GAME_COMPLETE',
+                score: score
+            }, '*');
+        }
+    </script>
+</body>
+
+</html>

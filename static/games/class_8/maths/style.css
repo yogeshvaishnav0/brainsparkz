@@ -1,0 +1,156 @@
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  background: radial-gradient(circle at top, #f0f8ff, #e3f2fd);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* HEADER */
+header {
+  padding: 16px 0 8px;
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-weight: 900;
+  font-size: 34px;
+  background: linear-gradient(90deg, #1565c0, #42a5f5);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #1565c0;
+}
+
+/* STATS */
+#stats {
+  display: flex;
+  gap: 40px;
+  font-weight: 800;
+  margin: 14px 0;
+  font-size: 16px;
+}
+
+#stats span {
+  color: #0d47a1;
+}
+
+/* FORMULAS */
+#formulas {
+  width: 90%;
+  max-width: 1050px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.formula {
+  background: linear-gradient(180deg, #ffffff, #f7fbff);
+  border-radius: 18px;
+  padding: 14px;
+  font-size: 14px;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+  transition: transform 0.3s ease;
+}
+
+.formula:hover {
+  transform: translateY(-4px);
+}
+
+.formula b {
+  display: block;
+  margin-bottom: 6px;
+  color: #0d47a1;
+  font-size: 16px;
+}
+
+/* TABLE */
+#table {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin: 16px 0 20px;
+  flex-wrap: wrap;
+}
+
+/* CARDS */
+.card {
+  width: 76px;
+  height: 100px;
+  background: linear-gradient(180deg, #ffffff, #f1f8ff);
+  border-radius: 20px;
+  box-shadow: 0 12px 26px rgba(0,0,0,0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 900;
+  color: #0d47a1;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-8px) rotate(-1deg);
+}
+
+/* MEDIAN */
+.card.median {
+  outline: 4px solid #2e7d32;
+  animation: pulse 1.8s infinite;
+}
+
+/* MODE */
+.card.mode {
+  box-shadow: 0 0 25px #fbc02d;
+  animation: wiggle 0.8s infinite alternate;
+}
+
+/* CONTROLS */
+#controls {
+  margin: 10px 0 16px;
+}
+
+button {
+  margin: 0 8px;
+  padding: 12px 22px;
+  border-radius: 18px;
+  border: none;
+  background: linear-gradient(180deg, #1565c0, #0d47a1);
+  color: white;
+  font-weight: 800;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+  transition: transform 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-3px);
+}
+
+/* ANIMATIONS */
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 rgba(46,125,50,0.5); }
+  50% { box-shadow: 0 0 18px rgba(46,125,50,0.8); }
+  100% { box-shadow: 0 0 0 rgba(46,125,50,0.5); }
+}
+
+@keyframes wiggle {
+  from { transform: rotate(-2deg); }
+  to { transform: rotate(2deg); }
+}

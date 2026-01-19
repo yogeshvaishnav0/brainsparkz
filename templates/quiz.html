@@ -1,0 +1,296 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz - BrainSparkz{% endblock %}
+
+{% block content %}
+<div class="quiz-page"
+    style="min-height: 100vh; background: linear-gradient(135deg, #f0f4ff 0%, #e6f0ff 100%); padding: 20px;">
+    <div class="quiz-container" style="max-width: 800px; margin: 0 auto;">
+
+        <!-- Quiz Header -->
+        <div class="quiz-header"
+            style="background: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 4px 16px rgba(0,0,0,0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h1 style="color: #4f46e5; margin: 0;">Quiz - {{ chapter }}</h1>
+                <a href="{{ url_for('student.student_home') }}" class="btn btn-secondary"
+                    style="padding: 8px 16px; font-size: 14px;">
+                    <i class="fas fa-arrow-left"></i> Back
+                </a>
+            </div>
+
+            <!-- Progress Bar -->
+            <div id="progressSection" style="margin-top: 20px;">
+                <div
+                    style="display: flex; justify-content: space-between; font-size: 14px; color: #6b7280; margin-bottom: 8px;">
+                    <span>Question <span id="currentQuestion">1</span> of <span id="totalQuestions">5</span></span>
+                    <span id="progressPercent">20%</span>
+                </div>
+                <div style="background: #e5e7eb; height: 8px; border-radius: 4px; overflow: hidden;">
+                    <div id="progressBar"
+                        style="background: #4f46e5; height: 100%; width: 20%; transition: width 0.3s ease;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Content -->
+        <div id="quizContent" class="quiz-content"
+            style="background: white; padding: 24px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1);">
+            <div id="loadingMessage" style="text-align: center; padding: 40px;">
+                <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #4f46e5; margin-bottom: 16px;"></i>
+                <p>Loading quiz questions...</p>
+            </div>
+        </div>
+
+        <!-- Quiz Results -->
+        <div id="quizResults" class="quiz-results"
+            style="display: none; background: white; padding: 32px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.1); text-align: center;">
+            <div id="resultIcon" style="font-size: 4rem; margin-bottom: 20px;">🎉</div>
+            <h2 style="margin-bottom: 16px;">Quiz Results</h2>
+            <div style="margin-bottom: 24px;">
+                <p style="font-size: 18px; margin-bottom: 8px;">Your Score:</p>
+                <p id="scoreDisplay" style="font-size: 3rem; font-weight: bold; color: #10b981; margin: 0;"></p>
+                <p id="scoreMessage" style="color: #6b7280; margin-top: 8px;"></p>
+            </div>
+            <div
+                style="background: #f0fff4; border: 1px solid #bbf7d0; padding: 16px; border-radius: 8px; margin-bottom: 24px;">
+                <p style="color: #16a34a; font-weight: 500; margin: 0;">+<span id="earnedXpDisplay">0</span> XP Earned!
+                </p>
+            </div>
+            <button class="btn btn-primary" onclick="finishQuiz()">Continue Learning</button>
+            <button class="btn btn-secondary" onclick="toggleReview()" style="margin-top: 10px;">Review Answers</button>
+
+            <div id="reviewSection"
+                style="display: none; text-align: left; margin-top: 30px; border-top: 1px solid #e5e7eb; padding-top: 20px;">
+                <h3 style="margin-bottom: 20px; color: #374151;">Review Answers</h3>
+                <div id="reviewList"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let questions = [];
+    let currentQuestionIndex = 0;
+    let answers = [];
+    let score = 0;
+
+    // Load quiz questions
+    async function loadQuestions() {
+        try {
+            document.getElementById('loadingMessage').innerHTML = `
+                <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: #4f46e5; margin-bottom: 16px;"></i>
+                <p>Generating quiz with AI...</p>
+            `;
+
+            const response = await fetch('/ai/generate/quiz', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    subject: '{{ subject }}',
+                    chapter: '{{ chapter }}',
+                    class: '{{ user_class }}',
+                    language: localStorage.getItem('BrainSparkz-language') || 'en'
+                })
+            });
+
+            const data = await response.json();
+            questions = data.questions || [];
+
+            if (questions.length === 0) {
+                document.getElementById('quizContent').innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <i class="fas fa-book" style="font-size: 3rem; color: #6b7280; margin-bottom: 16px;"></i>
+                        <h3>Quiz Generation Failed</h3>
+                        <p>We couldn't generate a quiz for this chapter. Please try again later.</p>
+                        <a href="{{ url_for('student.student_home') }}" class="btn btn-primary" style="margin-top: 20px;">Back to Home</a>
+                    </div>
+                `;
+                return;
+            }
+
+            document.getElementById('totalQuestions').textContent = questions.length;
+            showQuestion();
+        } catch (error) {
+            console.error('Error loading questions:', error);
+            document.getElementById('quizContent').innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <i class="fas fa-exclamation-triangle" style="font-size: 3rem; color: #ef4444; margin-bottom: 16px;"></i>
+                    <h3>Error Loading Quiz</h3>
+                    <p>Unable to load quiz questions. Please try again.</p>
+                    <a href="{{ url_for('student.student_home') }}" class="btn btn-primary" style="margin-top: 20px;">Back to Home</a>
+                </div>
+            `;
+        }
+    }
+
+    function showQuestion() {
+        if (currentQuestionIndex >= questions.length) {
+            showResults();
+            return;
+        }
+
+        const question = questions[currentQuestionIndex];
+        const progressPercent = Math.round(((currentQuestionIndex + 1) / questions.length) * 100);
+
+        // Update progress
+        document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+        document.getElementById('progressPercent').textContent = progressPercent + '%';
+        document.getElementById('progressBar').style.width = progressPercent + '%';
+
+        // Show question
+        document.getElementById('quizContent').innerHTML = `
+            <div class="question-container">
+                <h3 style="font-size: 1.25rem; color: #374151; margin-bottom: 24px; line-height: 1.5;">
+                    ${question.question}
+                </h3>
+                
+                <div class="options-container" style="display: flex; flex-direction: column; gap: 12px; margin-bottom: 32px;">
+                    ${question.options.map((option, index) => `
+                        <label class="option-item" style="display: flex; align-items: center; padding: 16px; border: 2px solid #e5e7eb; border-radius: 8px; cursor: pointer; transition: all 0.2s ease;" onclick="selectOption(${index}, this)">
+                            <input type="radio" name="answer" value="${index}" style="margin-right: 12px;">
+                            <span style="flex: 1;">${option}</span>
+                        </label>
+                    `).join('')}
+                </div>
+                
+                <div style="display: flex; justify-content: flex-end;">
+                    <button id="nextButton" class="btn btn-primary" onclick="nextQuestion()" disabled>
+                        ${currentQuestionIndex < questions.length - 1 ? 'Next' : 'Finish'}
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function selectOption(optionIndex, element) {
+        // Remove previous selection styling
+        document.querySelectorAll('.option-item').forEach(item => {
+            item.style.borderColor = '#e5e7eb';
+            item.style.backgroundColor = 'white';
+        });
+
+        // Add selection styling
+        element.style.borderColor = '#4f46e5';
+        element.style.backgroundColor = '#f0f4ff';
+
+        // Enable next button
+        document.getElementById('nextButton').disabled = false;
+
+        // Store selected answer
+        answers[currentQuestionIndex] = optionIndex;
+    }
+
+    function nextQuestion() {
+        if (answers[currentQuestionIndex] === undefined) {
+            showToast('Please select an answer', 'warning');
+            return;
+        }
+
+        currentQuestionIndex++;
+        showQuestion();
+    }
+
+    async function showResults() {
+        // Calculate score
+        score = 0;
+        for (let i = 0; i < questions.length; i++) {
+            if (answers[i] === questions[i].correct) {
+                score++;
+            }
+        }
+
+        const percentage = Math.round((score / questions.length) * 100);
+        let resultIcon = '🎉';
+        let scoreColor = '#10b981';
+        let message = 'Excellent!';
+
+        if (percentage < 60) {
+            resultIcon = '😊';
+            scoreColor = '#ef4444';
+            message = 'Keep practicing!';
+        } else if (percentage < 80) {
+            resultIcon = '👍';
+            scoreColor = '#f59e0b';
+            message = 'Good job!';
+        }
+
+        document.getElementById('resultIcon').textContent = resultIcon;
+        document.getElementById('scoreDisplay').textContent = `${score}/${questions.length}`;
+        document.getElementById('scoreDisplay').style.color = scoreColor;
+        document.getElementById('scoreMessage').textContent = message;
+
+        // Calculate XP: 10 XP per correct question
+        const earnedXp = score * 10;
+        document.getElementById('earnedXpDisplay').textContent = earnedXp;
+
+        // Hide quiz content and show results
+        document.getElementById('quizContent').style.display = 'none';
+        document.getElementById('progressSection').style.display = 'none';
+        document.getElementById('quizResults').style.display = 'block';
+
+        // Submit progress immediately
+        try {
+            await updateProgress('{{ subject }}', '{{ chapter }}', 'quiz', earnedXp);
+        } catch (error) {
+            console.error('Error submitting quiz progress:', error);
+        }
+    }
+
+    function toggleReview() {
+        const reviewSection = document.getElementById('reviewSection');
+        if (reviewSection.style.display === 'none') {
+            generateReview();
+            reviewSection.style.display = 'block';
+        } else {
+            reviewSection.style.display = 'none';
+        }
+    }
+
+    function generateReview() {
+        const reviewList = document.getElementById('reviewList');
+        reviewList.innerHTML = questions.map((q, i) => {
+            const isCorrect = answers[i] === q.correct;
+            const explanation = q.explanation || 'No explanation available.';
+            return `
+                <div style="margin-bottom: 24px; padding: 16px; background: #f9fafb; border-radius: 8px; border-left: 4px solid ${isCorrect ? '#10b981' : '#ef4444'};">
+                    <p style="font-weight: 500; margin-bottom: 8px;">Q${i + 1}: ${q.question}</p>
+                    <p style="font-size: 14px; margin-bottom: 4px; color: ${isCorrect ? '#10b981' : '#ef4444'};">
+                        Your Answer: ${q.options[answers[i]] || 'Not answered'} 
+                        ${isCorrect ? '<i class="fas fa-check"></i>' : '<i class="fas fa-times"></i>'}
+                    </p>
+                    ${!isCorrect ? `<p style="font-size: 14px; margin-bottom: 8px; color: #10b981;">Correct Answer: ${q.options[q.correct]}</p>` : ''}
+                    <div style="font-size: 14px; color: #6b7280; margin-top: 8px; padding-top: 8px; border-top: 1px solid #e5e7eb;">
+                        <strong>Explanation:</strong> ${explanation}
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function finishQuiz() {
+        window.location.href = '{{ url_for("student.student_home") }}';
+    }
+
+    // Initialize quiz
+    document.addEventListener('DOMContentLoaded', function () {
+        loadQuestions();
+
+        // Initialize language
+        const savedLanguage = localStorage.getItem('BrainSparkz-language') || 'en';
+        changeLanguage(savedLanguage);
+    });
+</script>
+
+<style>
+    .option-item:hover {
+        border-color: #4f46e5 !important;
+        background-color: #f0f4ff !important;
+    }
+
+    .option-item input[type="radio"] {
+        accent-color: #4f46e5;
+    }
+</style>
+{% endblock %}

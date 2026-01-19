@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - BrainSparkz{% endblock %}
+
+{% block content %}
+<div class="landing-page centered-layout">
+    <div class="auth-container" style="max-width: 600px; text-align: center;">
+        <div class="auth-card" style="padding: 40px;">
+            <div class="mascot-container" style="margin: 0 auto 30px; width: 150px; height: 150px;">
+                <img src="{{ url_for('static', filename='images/owl.gif') }}" alt="BrainSparkz Mascot"
+                    class="mascot-image">
+            </div>
+
+            <h1 style="color: var(--secondary-action); font-size: 2.5rem; margin-bottom: 20px;">Welcome {{
+                user.full_name }}! 🚀</h1>
+
+            <p style="font-size: 1.2rem; color: var(--text-color); margin-bottom: 30px;">
+                Your profile has been set up successfully. We're excited to help you learn, play, and level up!
+            </p>
+
+            <a href="{{ url_for('student.student_home') }}" class="btn btn-primary"
+                style="font-size: 1.3rem; padding: 15px 40px;">
+                Get Started
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Reuse base styles but ensure specific welcome page adjustments */
+    .landing-page {
+        background-color: var(--bg-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+    }
+</style>
+{% endblock %}

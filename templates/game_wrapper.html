@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Game - BrainSparkz{% endblock %}
+
+{% block content %}
+<div class="game-wrapper">
+    <div class="game-header">
+        <h1 class="game-title">🎮 {{ subject.title() }} - {{ chapter }}</h1>
+        <div class="game-controls">
+            <button class="game-btn back-btn-game" onclick="showBackConfirmation()">
+                <i class="fas fa-arrow-left"></i>
+                Back
+            </button>
+            <button class="game-btn finish-btn" id="finishBtn" onclick="finishGame()">
+                <i class="fas fa-check"></i>
+                Finish & Claim XP
+            </button>
+        </div>
+    </div>
+
+    <div class="game-container">
+        <div class="interaction-indicator">
+            Interactions: <span class="interaction-count" id="interactionCount">0</span>
+        </div>
+        <iframe id="gameIframe" class="game-iframe" src="{{ game_src }}"
+            allow="accelerometer; gyroscope; autoplay; encrypted-media;"></iframe>
+    </div>
+</div>
+
+<!-- Back Confirmation Modal -->
+<div id="backModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-icon">⚠️</div>
+            <h2 class="modal-title">Leave Game?</h2>
+        </div>
+        <div class="modal-body">
+            <p>Are you sure you want to go back? Your progress will not be saved and you won't receive any XP.</p>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeBackModal()">
+                Stay in Game
+            </button>
+            <button class="btn btn-primary" style="background: #ef4444;" onclick="confirmBack()">
+                Leave Without XP
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div id="successModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-icon">🎉</div>
+            <h2 class="modal-title">Congratulations!</h2>
+        </div>
+        <div class="modal-body" id="successMessage">
+            <p>You've earned XP! Great job!</p>
+        </div>
+        <div class="modal-actions">
+            <button class="btn btn-primary" onclick="goToHome()">
+                Continue
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/game_tracker.js"></script>
+<script>
+    const subject = '{{ subject }}';
+    const chapter = '{{ chapter }}';
+    let tracker;
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const iframe = document.getElementById('gameIframe');
+        tracker = new GameTracker(subject, chapter, iframe);
+        tracker.init();
+
+        // Update UI periodically from tracker stats
+        setInterval(() => {
+            const stats = tracker.getStats();
+            document.getElementById('interactionCount').textContent = stats.interactionCount;
+        }, 500);
+    });
+
+    // Listen for messages from the game iframe
+    window.addEventListener('message', function (event) {
+        if (event.data.type === 'GAME_COMPLETE') {
+            const score = event.data.score || 0;
+            submitGameScore(score);
+        }
+    });
+
+    async function submitGameScore(score) {
+        if (tracker) tracker.stop();
+
+        try {
+            // Call API to update progress with actual score
+            await updateProgress(subject, chapter, 'game', score);
+            const displayScore = Math.min(score, 50);
+            showSuccessMessage(`🎉 Game Completed! You earned ${displayScore} XP!`);
+        } catch (error) {
+            console.error('Error submitting game score:', error);
+            showToast('Error saving progress', 'error');
+        }
+    }
+
+    async function finishGame() {
+        // This button is now primarily a fallback or for games that don't auto-submit
+        const finishBtn = document.getElementById('finishBtn');
+        const stats = tracker.getStats();
+
+        if (stats.timeSpent < 5) {
+            if (!confirm("You haven't played very long. Are you sure you want to finish?")) {
+                return;
+            }
+        }
+
+        finishBtn.disabled = true;
+        finishBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+        // Use tracker claimXP as fallback (awards fixed 50 XP via different route)
+        // Or better: use updateProgress with default 50
+        try {
+            await updateProgress(subject, chapter, 'game', 50);
+            showSuccessMessage(`🎉 Game Completed! You earned 50 XP!`);
+        } catch (error) {
+            console.error('Error completing game manually:', error);
+            showToast('Error completing game', 'error');
+            finishBtn.disabled = false;
+            finishBtn.innerHTML = '<i class="fas fa-check"></i> Finish & Claim XP';
+        }
+    }
+
+    function showBackConfirmation() {
+        document.getElementById('backModal').style.display = 'block';
+    }
+
+    function closeBackModal() {
+        document.getElementById('backModal').style.display = 'none';
+    }
+
+    function confirmBack() {
+        tracker.stop();
+        window.location.href = "{{ url_for('student.student_home') }}";
+    }
+
+    function goToHome() {
+        tracker.stop();
+        window.location.href = "{{ url_for('student.student_home') }}";
+    }
+
+    function showSuccessMessage(msg) {
+        document.getElementById('successMessage').innerHTML = `<p>${msg}</p>`;
+        document.getElementById('successModal').style.display = 'block';
+    }
+
+    // Modal close handlers
+    window.onclick = function (event) {
+        if (event.target == document.getElementById('backModal')) {
+            closeBackModal();
+        }
+    }
+</script>
+{% endblock %}

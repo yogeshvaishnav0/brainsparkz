@@ -1,0 +1,245 @@
+/* extracted from onboarding.html */
+
+.onboarding-progress-container {
+    width: 100%;
+    height: 14px;
+    background: linear-gradient(90deg, #c8e6c9, #e8f5e9);
+    border-radius: 25px;
+    margin-top: 20px;
+    overflow: visible;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.15);
+    border: 3px solid #81c784;
+    position: relative;
+}
+
+.onboarding-progress-container::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 25%;
+    width: 8px;
+    height: 8px;
+    background: white;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 2px #81c784;
+    z-index: 1;
+}
+
+.onboarding-progress-container::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    background: white;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 0 2px #81c784;
+    z-index: 1;
+}
+
+.onboarding-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #4caf50, #66bb6a, #81c784);
+    width: 25%;
+    transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 25px;
+    box-shadow: 0 3px 12px rgba(76, 175, 80, 0.5);
+    position: relative;
+    overflow: hidden;
+    animation: pulse 2s ease-in-out infinite;
+}
+
+.onboarding-progress-bar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg,
+            transparent,
+            rgba(255, 255, 255, 0.4),
+            transparent);
+    animation: shimmer 1.5s infinite;
+}
+
+.onboarding-progress-bar::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 20px;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6));
+    border-radius: 0 25px 25px 0;
+}
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        box-shadow: 0 3px 12px rgba(76, 175, 80, 0.5);
+    }
+
+    50% {
+        box-shadow: 0 3px 20px rgba(76, 175, 80, 0.8);
+    }
+}
+
+.step-section h3 {
+    color: #1f2937;
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+}
+
+.grid-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+}
+
+.grid-options.vertical {
+    grid-template-columns: 1fr;
+}
+
+.grid-option {
+    display: flex;
+    align-items: center;
+    padding: 15px;
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.grid-option:hover {
+    border-color: #4f46e5;
+    background-color: #f5f3ff;
+}
+
+.grid-option input[type="radio"] {
+    margin-right: 12px;
+}
+
+.grid-option input[type="radio"]:checked+span,
+.grid-option input[type="radio"]:checked+div {
+    color: #4f46e5;
+    font-weight: 600;
+}
+
+.grid-option small {
+    display: block;
+    color: #6b7280;
+    font-weight: normal;
+}
+
+.form-actions {
+    display: flex;
+    margin-top: 30px;
+}
+
+.form-actions.right {
+    justify-content: flex-end;
+}
+
+.form-actions.split {
+    justify-content: space-between;
+}
+
+.subjects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.subject-checkbox {
+    display: none;
+}
+
+.subject-card {
+    padding: 15px;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: capitalize;
+}
+
+.subject-checkbox:checked+.subject-card {
+    border-color: #4f46e5;
+    background-color: #e0e7ff;
+    color: #4338ca;
+    font-weight: 600;
+    transform: translateY(-2px);
+}
+
+.error-message {
+    color: #dc2626;
+    font-size: 0.9rem;
+    margin-top: 10px;
+}
+
+/* Progress Bar Wrapper */
+.progress-bar-wrapper {
+    padding: 0 0 20px 0;
+    background: white;
+}
+
+/* Simple Animated Progress Bar */
+.simple-progress-container {
+    width: 100%;
+    height: 10px;
+    background: #e8f5e9;
+    /* border-radius: 20px; */
+    overflow: hidden;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.simple-progress-fill {
+    height: 100%;
+    width: 25%;
+    background: linear-gradient(90deg, #4caf50, #66bb6a);
+    /* border-radius: 20px; */
+    transition: width 0.5s cubic-bezier(0.65, 0, 0.35, 1);
+    position: relative;
+    box-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+}
+
+.simple-progress-fill::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg,
+            transparent,
+            rgba(255, 255, 255, 0.3),
+            transparent);
+    animation: slideShine 2s ease-in-out infinite;
+}
+
+@keyframes slideShine {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(100%);
+    }
+}
